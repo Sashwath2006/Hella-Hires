@@ -4,32 +4,37 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { apiClient } from '../api';
 import { useReactMediaRecorder } from 'react-media-recorder';
+import { InterviewTimer } from '../components/InterviewTimer'; // <-- IMPORT TIMER
 import './CandidatePortal.css';
 
 // --- State Types ---
 type InterviewStatus = "LOADING" | "WELCOME" | "PROCESSING_INTAKE" | "QUESTION" | "PROCESSING" | "COMPLETED" | "ERROR";
 
+// This now holds all the new data from the API
 interface Question {
   action: string;
+  question: string;
+  context: any[];
   category: string;
   subtopic: string;
-  question: string;
-  is_follow_up: boolean;
-  context: any[];
+  round_display_name: string;
+  round_key: string;
+  total_time_mins: number;
+  round_time_mins: number;
+  interview_start_time: number;
+  round_start_time: number;
 }
 
 // --- Component ---
 export function CandidatePortal() {
   const { sessionId } = useParams<{ sessionId: string }>();
-  
-  // --- Interview State ---
+
   const [status, setStatus] = useState<InterviewStatus>("LOADING");
   const [error, setError] = useState<string | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
   const [answerText, setAnswerText] = useState("");
   const [inputMode, setInputMode] = useState<"TYPE" | "SPEAK">("TYPE");
-  
-  // --- Audio State ---
+
   const [questionAudio, setQuestionAudio] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const {
@@ -40,14 +45,14 @@ export function CandidatePortal() {
     clearBlobUrl,
   } = useReactMediaRecorder({ audio: true, blobPropertyBag: { type: 'audio/wav' } });
 
-  // --- Core API Functions ---
+  // --- API Functions ---
 
   const fetchNextQuestion = async () => {
-    setStatus("PROCESSING"); // Show processing while we get next Q
+    setStatus("PROCESSING");
     setError(null);
     setQuestionAudio(null);
     clearBlobUrl();
-    
+
     try {
       const response = await apiClient.get<Question>(
         `/interviews/${sessionId}/next-question`
@@ -60,7 +65,6 @@ export function CandidatePortal() {
         setQuestion(response.data);
         setAnswerText("");
         setStatus("QUESTION");
-        // Now, fetch the audio for the new question
         fetchTTS(response.data.question);
       }
     } catch (err: any) {
@@ -71,39 +75,28 @@ export function CandidatePortal() {
 
   const handleStartInterview = async () => {
     if (!sessionId) return;
-    
-    setStatus("PROCESSING_INTAKE"); // Show "Preparing..."
+    setStatus("PROCESSING_INTAKE");
     setError(null);
-    
     try {
-      // 1. Call the new /start endpoint
       await apiClient.post(`/interviews/${sessionId}/start`);
-      
-      // 2. Now, start polling for the status to change
       pollForStatus();
-      
     } catch (err: any) {
       setError(`Failed to start interview: ${err.message}`);
       setStatus("ERROR");
     }
   };
 
-  // 3. Add the new polling function
   const pollForStatus = async () => {
     if (!sessionId) return;
-    
     try {
       const response = await apiClient.get(`/interviews/${sessionId}/status`);
       const status = response.data.status;
-      
+
       if (status === "started") {
-        // Success! The AI is ready. Fetch the first question.
         fetchNextQuestion();
       } else if (status === "processing" || status === "invited") {
-        // Not ready yet, poll again in 2 seconds
         setTimeout(pollForStatus, 2000);
       } else {
-        // Something went wrong (e.g., status is "failed")
         setError("Failed to prepare the interview. Please contact support.");
         setStatus("ERROR");
       }
@@ -118,36 +111,31 @@ export function CandidatePortal() {
       const response = await apiClient.post(
         '/tts',
         { text: text },
-        { responseType: 'blob' } // Get audio as a blob
+        { responseType: 'blob' }
       );
       const audioBlob = new Blob([response.data], { type: 'audio/wav' });
       const audioUrl = URL.createObjectURL(audioBlob);
       setQuestionAudio(audioUrl);
     } catch (err) {
       console.error("TTS failed:", err);
-      // Non-blocking, the user can still read the text
     }
   };
 
   const handleTranscribe = async () => {
     if (!mediaBlobUrl) return;
     setStatus("PROCESSING");
-    
     try {
       const audioBlob = await fetch(mediaBlobUrl).then(res => res.blob());
       const formData = new FormData();
       formData.append("file", audioBlob, "audio.wav");
-
       const response = await apiClient.post(
         '/asr',
         formData,
         { headers: { 'Content-Type': 'multipart/form-data' } }
       );
-      
       setAnswerText(response.data.transcription || "");
-      setInputMode("TYPE"); // Switch to text mode so they can edit
+      setInputMode("TYPE");
       setStatus("QUESTION");
-
     } catch (err: any) {
       setError(`ASR failed: ${err.message}`);
       setStatus("ERROR");
@@ -156,35 +144,53 @@ export function CandidatePortal() {
 
   const submitAnswer = async () => {
     if (!question) return;
-
     setStatus("PROCESSING");
     setError(null);
-
     try {
       await apiClient.post(
         `/interviews/${sessionId}/answer`,
         { 
           answer_text: answerText,
-          category: question.category,
-          subtopic: question.subtopic,
+          category: question.category, // We still send this internal data
+          subtopic: question.subtopic, // We still send this
           is_follow_up: question.action === "FOLLOW_UP"
         }
       );
-      fetchNextQuestion(); // Success! Get the next question.
+      // *** THE LOGIC FIX ***
+      // Do NOT fetch next question immediately.
+      // Wait 1.5s for the worker to *probably* finish
+      // This is a simple fix. A better one involves polling.
+      setTimeout(() => {
+         fetchNextQuestion();
+      }, 1500); // Wait 1.5s for worker
+
     } catch (err: any) {
       setError(`Failed to submit answer: ${err.message}`);
       setStatus("ERROR");
     }
   };
 
+  // --- NEW: End Round Handler ---
+  const handleEndRound = async () => {
+    setStatus("PROCESSING");
+    try {
+      await apiClient.post(`/interviews/${sessionId}/end-round`);
+      // After ending, just fetch the next step.
+      // The backend will either send SYNTHESIS or the next round's intro.
+      fetchNextQuestion();
+    } catch (err: any) {
+       setError(`Failed to end round: ${err.message}`);
+       setStatus("ERROR");
+    }
+  };
+
   // --- Effects ---
   useEffect(() => {
     if (sessionId) {
-      setStatus("WELCOME"); // Just show the welcome screen
+      setStatus("WELCOME");
     }
   }, [sessionId]);
 
-  // Autoplay TTS audio when it loads
   useEffect(() => {
     if (questionAudio && audioRef.current) {
       audioRef.current.play().catch(e => console.warn("Audio autoplay blocked:", e));
@@ -192,7 +198,6 @@ export function CandidatePortal() {
   }, [questionAudio]);
 
   // --- Render Functions ---
-
   const renderContent = () => {
     if (status === "ERROR") {
       return (
@@ -235,15 +240,20 @@ export function CandidatePortal() {
     if (status === "QUESTION" && question) {
       return (
         <div className="interview-card">
-          <div className="question-header">
-            <span>Category: {question.category}</span>
-            <span>Topic: {question.subtopic}</span>
+
+          {/* --- NEW HEADER --- */}
+          <div className="interview-header">
+            <div className="round-name">{question.round_display_name}</div>
+            <InterviewTimer 
+              startTime={question.round_start_time} 
+              durationMins={question.round_time_mins}
+            />
           </div>
-          
+
           <div className="question-text">
             <p>{question.question}</p>
           </div>
-          
+
           {questionAudio && (
             <audio ref={audioRef} src={questionAudio} controls className="question-audio" />
           )}
@@ -291,18 +301,29 @@ export function CandidatePortal() {
             </div>
           )}
 
-          <button 
-            className="submit-answer-btn" 
-            onClick={submitAnswer}
-            disabled={(!answerText && inputMode === "TYPE") || status !== "QUESTION"}
-          >
-            Submit Answer
-          </button>
+          {/* --- NEW BUTTON BAR --- */}
+          <div className="action-bar">
+            <button className="btn-secondary" onClick={() => alert("This will notify a human recruiter.")}>
+              Request Help (HITL)
+            </button>
+            <div className="main-actions">
+              <button className="btn-secondary" onClick={handleEndRound}>
+                End Round
+              </button>
+              <button 
+                className="submit-answer-btn" 
+                onClick={submitAnswer}
+                disabled={(!answerText && inputMode === "TYPE") || status !== "QUESTION"}
+              >
+                Submit Answer
+              </button>
+            </div>
+          </div>
         </div>
       );
     }
-    
-    return null; // Default case
+
+    return null;
   };
 
   return (

@@ -391,12 +391,12 @@ class Coordinator:
         if not current_round:
             return "SYNTHESIS", None, None, []
 
-        if self.maybe_advance_round(dar):
-            current_round = dar.meta["routing"]["current_round"]
-            if not current_round:
-                return "SYNTHESIS", None, None, []
-            q, ctx = self.generate_intro_question(dar)
-            return "INTRO", ("Intro", "Intro"), q, ctx
+        # if self.maybe_advance_round(dar):
+        #     current_round = dar.meta["routing"]["current_round"]
+        #     if not current_round:
+        #         return "SYNTHESIS", None, None, []
+        #     q, ctx = self.generate_intro_question(dar)
+        #     return "INTRO", ("Intro", "Intro"), q, ctx
 
         if not dar.interview_log:
             q, ctx = self.generate_intro_question(dar)

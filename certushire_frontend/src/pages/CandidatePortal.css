@@ -145,3 +145,61 @@
 .transcribe-btn:hover {
   background-color: #529b2e;
 }
+
+.start-interview-btn {
+  background-color: var(--brand-primary);
+  color: white;
+  padding: 0.75rem 1.5rem;
+  font-size: 1.1rem;
+}
+.start-interview-btn:hover {
+  background-color: var(--brand-primary-hover);
+}
+
+.interview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.round-name {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.timer-container {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+}
+.timer-time {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--text-light);
+  margin-left: 0.5rem;
+}
+
+.action-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--spacing-lg);
+  border-top: 1px solid var(--border-color);
+  padding-top: var(--spacing-lg);
+}
+
+.main-actions {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+.btn-secondary {
+  background-color: var(--bg-dark-card);
+  border: 1px solid var(--border-color);
+}
+.btn-secondary:hover {
+  background-color: var(--bg-dark);
+  border-color: var(--text-dim);
+}

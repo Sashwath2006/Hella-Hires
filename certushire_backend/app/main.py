@@ -28,7 +28,7 @@ from .worker import start_interview_task, process_answer_task
 from .certus_coordinator import Coordinator
 from .certus_llm_client import get_client
 from .certus_retriever import KBIndex
-from .certus_config import DEFAULT_BASE_URL, DEFAULT_API_KEY, DEFAULT_MODEL, DEFAULT_EMB, KB_DIR
+from .certus_config import DEFAULT_BASE_URL, DEFAULT_API_KEY, DEFAULT_MODEL, DEFAULT_EMB, KB_DIR, AGENT_NAME
 from .asr_utils import transcribe_audio, ASRError
 from .tts_utils import get_tts_audio, TTSError
 from .certus_config import DEFAULT_TTS_URL, DEFAULT_ASR_URL
@@ -382,24 +382,77 @@ def get_next_question(
     dar = DAR3(**db_session.dar_data)
     coord = get_live_coordinator()
 
-    # This is a SYNCHRONOUS call, just like in your streamlit app
     action, active_tuple, q_text, q_ctx = coord.get_next_step(dar)
-    
-    # Save the mutated DAR state
+
+    # Save the mutated DAR state (get_next_step can still add intros, etc.)
     db_session.dar_data = dar.model_dump()
     session.add(db_session)
     session.commit()
-    
+
     if action == "SYNTHESIS":
         return {"action": "SYNTHESIS"}
-    else:
-        return {
-            "action": action,
-            "category": active_tuple[0],
-            "subtopic": active_tuple[1],
-            "question": q_text,
-            "context": q_ctx
-        }
+
+    # --- NEW LOGIC ---
+    # Get the round name
+    current_round_key = dar.meta.get("routing", {}).get("current_round", "manager")
+    round_name = AGENT_NAME.get(current_round_key, "Interview")
+
+    # Find the round number
+    try:
+        round_num = dar.meta.get("routing", {}).get("round_order", []).index(current_round_key) + 1
+    except ValueError:
+        round_num = 1
+
+    return {
+        "action": action,
+        "question": q_text,
+        "context": q_ctx,
+
+        # --- HIDE INTERNAL DATA ---
+        "category": active_tuple[0], # Frontend will still use this for the /answer payload
+        "subtopic": active_tuple[1], # Frontend will still use this for the /answer payload
+
+        # --- ADD UI DATA ---
+        "round_display_name": f"Round {round_num}: {round_name}",
+        "round_key": current_round_key,
+        "total_time_mins": dar.constraints.get("total_max_time_mins", 60),
+        "round_time_mins": dar.constraints.get("per_round_time_mins", {}).get(current_round_key, 10),
+        "interview_start_time": dar.meta.get("timestamps", {}).get("interview_start", 0),
+        "round_start_time": dar.meta.get("timestamps", {}).get("round_start", 0)
+    }
+
+@app.post("/api/v1/interviews/{session_uuid}/end-round", status_code=202)
+def end_current_round(
+    session_uuid: str,
+    session: Session = Depends(get_session)
+):
+    """
+    Called by the candidate to manually end a round.
+    This mirrors the 'End Round' button in the Streamlit app.
+    """
+    db_session = session.exec(
+        select(InterviewSession).where(InterviewSession.session_uuid == session_uuid)
+    ).first()
+    if not db_session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    dar = DAR3(**db_session.dar_data)
+    coord = get_live_coordinator()
+
+    # This is the logic from the Streamlit 'End Round' button
+    # It checks if the round is complete and advances if so.
+    advanced = coord.maybe_advance_round(dar)
+
+    if not advanced:
+        # If the round isn't over, force it to end by setting status to None
+        # This will trigger SYNTHESIS on the next call to get_next_question
+        dar.meta["routing"]["current_round"] = None
+
+    db_session.dar_data = dar.model_dump()
+    session.add(db_session)
+    session.commit()
+
+    return {"status": "round_ended", "advanced": advanced}
 
 @app.post("/api/v1/interviews/{session_uuid}/answer")
 def submit_answer(
