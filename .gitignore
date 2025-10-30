@@ -1,26 +1,174 @@
-# Python
-__pycache__/
+# ===========================
+# GLOBAL BASICS
+# ===========================
+*.log
+*.env
+*.env.*
 *.pyc
-*.pyo
-*.pyd
-.Python
-env/
+__pycache__/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.bak
+*.swp
+*.tmp
+*.pid
+
+# ===========================
+# PYTHON / FASTAPI / CELERY
+# ===========================
+# Virtual environments
 venv/
+.env/
+.venv/
+ENV/
+env/
 
-# Docker
-.dockerignore
-docker-compose.yml
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
 
-# Node.js
+# Distribution / packaging
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# ===========================
+# DATABASES / BROKER / STATE
+# ===========================
+# PostgreSQL data (mounted volume)
+postgres_data/
+pgdata/
+*.db
+*.sqlite3
+
+# RabbitMQ
+rabbitmq_data/
+rabbitmq/
+
+# ===========================
+# FRONTEND (Vite + React + TypeScript)
+# ===========================
+# Dependencies and build artifacts
 node_modules/
-npm-debug.log
-yarn-error.log
+dist/
+build/
+.cache/
+coverage/
+*.tsbuildinfo
+vite.config.ts.timestamp-*
+vite.config.mjs.timestamp-*
+.eslintcache
 
-# IDEs
+# Editor / OS
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# ===========================
+# DOCKER
+# ===========================
+docker-compose.override.yml
+docker-compose.local.yml
+*.pid
+*.sock
+*.tar
+*.tmp
+**/tmp/
+**/logs/
+**/log/
+
+# Named volumes or bind mounts
+postgres_data/
+rabbitmq_data/
+redis_data/
+uploads/
+media/
+staticfiles/
+
+# ===========================
+# AI / MACHINE LEARNING STUFF
+# ===========================
+# Model weights, checkpoints, datasets
+*.ckpt
+*.pt
+*.pth
+*.h5
+*.onnx
+*.bin
+*.model
+*.pkl
+*.joblib
+*.tflite
+*.npy
+*.npz
+*.csv
+*.parquet
+
+# Hugging Face / Transformers cache
+.huggingface/
+transformers_cache/
+datasets/
+tokenizers_cache/
+wandb/
+mlruns/
+runs/
+lightning_logs/
+__results__/
+
+# ===========================
+# MISC TOOLS / SYSTEM
+# ===========================
+# Local scripts / secrets
+secrets.json
+*.pem
+*.key
+*.crt
+
+# JetBrains, VS Code
 .vscode/
 .idea/
 
-# Other
-.DS_Store
-.env
-*.log
+# Jupyter / Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# Local test results
+test_results/
+reports/
