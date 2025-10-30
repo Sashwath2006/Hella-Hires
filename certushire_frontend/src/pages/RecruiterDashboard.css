@@ -1,0 +1,130 @@
+.dashboard-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--spacing-xl);
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xl);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.dashboard-header h2 {
+  margin: 0;
+}
+
+.create-btn {
+  background-color: var(--brand-primary);
+  color: white;
+  border: none;
+}
+.create-btn:hover {
+  background-color: var(--brand-primary-hover);
+}
+
+.error-message {
+  color: var(--color-error);
+}
+
+.req-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+.req-card {
+  background-color: var(--bg-dark-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+}
+
+.req-card h3 {
+  margin-top: 0;
+  margin-bottom: var(--spacing-sm);
+  color: var(--brand-secondary);
+}
+
+.req-card p {
+  margin: 0.25rem 0;
+  flex-grow: 1;
+  color: var(--text-dim);
+}
+.req-card p strong {
+  color: var(--text-light);
+}
+
+.req-card button {
+  margin-top: var(--spacing-md);
+}
+
+/* --- Modal Styles --- */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background-color: var(--bg-dark-card);
+  padding: var(--spacing-xl);
+  border-radius: var(--border-radius);
+  width: 90%;
+  max-width: 600px;
+  z-index: 1001;
+}
+
+.form-group {
+  margin-bottom: var(--spacing-lg);
+}
+.form-group label {
+  display: block;
+  margin-bottom: var(--spacing-sm);
+  font-weight: 500;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-xl);
+}
+
+.btn-primary {
+  background-color: var(--brand-primary);
+  color: white;
+}
+.btn-secondary {
+  background-color: var(--bg-dark-hover);
+  color: var(--text-light);
+}
+.view-candidates-link {
+  margin-top: 1rem;
+  background-color: #3a3a3a;
+  border: 1px solid #555;
+  color: #eee;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  border-radius: 8px;
+  text-decoration: none;
+  text-align: center;
+}
+.view-candidates-link:hover {
+  background-color: #4a4a4a;
+  border-color: #777;
+}

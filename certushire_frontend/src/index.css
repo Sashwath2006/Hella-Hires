@@ -1,0 +1,89 @@
+/* file: certushire_frontend/src/index.css */
+
+/* 1. Define all our design tokens (colors, spacing) */
+:root {
+  --font-main: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  
+  /* Colors */
+  --bg-darkest: #1a1a1a;
+  --bg-dark: #242424;
+  --bg-dark-card: #2a2a2a;
+  --border-color: #444;
+
+  --text-light: rgba(255, 255, 255, 0.87);
+  --text-dim: #aaa;
+  
+  --brand-primary: #007bff;
+  --brand-primary-hover: #0056b3;
+  --brand-secondary: #00aaff;
+  
+  --color-success: #67c23a;
+  --color-warning: #e6a23c;
+  --color-error: #f56c6c;
+
+  /* Sizing */
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --border-radius: 8px;
+}
+
+/* 2. Apply a CSS Reset for consistency */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* 3. Set global body defaults */
+body {
+  margin: 0;
+  font-family: var(--font-main);
+  background-color: var(--bg-darkest);
+  color: var(--text-light);
+  min-height: 100vh;
+}
+
+/* 4. Standardize all buttons */
+button,
+.btn {
+  font-family: var(--font-main);
+  border-radius: var(--border-radius);
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  background-color: var(--bg-dark);
+  border-color: var(--border-color);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+button:hover {
+  border-color: var(--brand-secondary);
+}
+button:disabled {
+  background-color: var(--bg-dark);
+  border-color: var(--border-color);
+  color: var(--text-dim);
+  cursor: not-allowed;
+}
+
+/* 5. Standardize forms */
+input,
+textarea {
+  width: 100%;
+  padding: 0.75rem;
+  background-color: var(--bg-darkest);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-light);
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 2px var(--brand-primary-hover);
+}

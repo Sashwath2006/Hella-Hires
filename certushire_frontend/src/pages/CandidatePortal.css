@@ -1,0 +1,147 @@
+/* file: certushire_frontend/src/pages/CandidatePortal.css */
+
+.candidate-portal-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 4rem 2rem;
+  min-height: 80vh;
+}
+
+.loader {
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: #aaa;
+}
+
+.interview-card {
+  width: 100%;
+  max-width: 800px;
+  background-color: #2a2a2a;
+  border: 1px solid #444;
+  border-radius: 8px;
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.interview-card h2 {
+  margin-top: 0;
+  text-align: center;
+}
+
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: #aaa;
+  border-bottom: 1px solid #444;
+  padding-bottom: 1rem;
+}
+
+.question-text {
+  font-size: 1.25rem;
+  line-height: 1.6;
+  min-height: 100px;
+}
+
+.answer-mode-toggle {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.answer-mode-toggle button {
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  background-color: #3a3a3a;
+  border: 1px solid #555;
+  color: #eee;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.answer-mode-toggle button.active {
+  background-color: #007bff;
+  border-color: #007bff;
+}
+
+.answer-textarea {
+  width: 100%;
+  padding: 0.75rem;
+  background-color: #1a1a1a;
+  border: 1px solid #555;
+  border-radius: 4px;
+  color: #eee;
+  font-size: 1rem;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.speak-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background-color: #333;
+  border-radius: 4px;
+}
+
+.speak-controls button {
+  padding: 0.5rem 1rem;
+}
+
+.speak-controls audio {
+  width: 100%;
+}
+
+.submit-answer-btn {
+  padding: 0.75rem 1.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  align-self: flex-end;
+}
+
+.submit-answer-btn:disabled {
+  background-color: #555;
+  cursor: not-allowed;
+}
+
+.submit-answer-btn:hover:not(:disabled) {
+  background-color: #0056b3;
+}
+
+
+.question-audio {
+  width: 100%;
+}
+
+.audio-playback {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+}
+
+.audio-playback audio {
+  flex-grow: 1;
+}
+
+.transcribe-btn {
+  padding: 0.5rem 1rem;
+  background-color: #67c23a;
+  border: none;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.transcribe-btn:hover {
+  background-color: #529b2e;
+}

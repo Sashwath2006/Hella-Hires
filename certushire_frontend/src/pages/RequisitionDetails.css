@@ -1,0 +1,97 @@
+/* file: certushire_frontend/src/pages/RequisitionDetails.css */
+
+.details-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--spacing-xl);
+}
+
+.details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-xl);
+  padding-bottom: var(--spacing-lg);
+  border-bottom: 1px solid var(--border-color);
+}
+.details-header h2 {
+  margin: 0.5rem 0;
+}
+
+.back-link {
+  font-size: 0.9rem;
+  color: var(--brand-secondary);
+  text-decoration: none;
+}
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.status-badge.status-open,
+.status-badge.status-started {
+  background-color: var(--color-success);
+  color: #fff;
+}
+.status-badge.status-pending {
+  background-color: var(--color-warning);
+  color: #000;
+}
+.status-badge.status-completed {
+  background-color: var(--brand-primary);
+  color: #fff;
+}
+
+.pipeline-container {
+  background-color: var(--bg-dark-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-lg);
+}
+.pipeline-container h3 {
+  margin-top: 0;
+}
+
+.pipeline-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: var(--spacing-lg);
+}
+.pipeline-table th,
+.pipeline-table td {
+  padding: var(--spacing-md);
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+}
+.pipeline-table th {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+}
+.pipeline-table tr:last-child td {
+  border-bottom: none;
+}
+
+.actions-cell {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+.btn-table {
+  font-size: 0.9rem;
+  padding: 0.4rem 0.8rem;
+  background-color: var(--brand-primary);
+  color: white;
+  text-decoration: none;
+  border-radius: 4px;
+}
+.btn-table.btn-secondary {
+  background-color: var(--bg-dark);
+  border: 1px solid var(--border-color);
+}

@@ -1,0 +1,498 @@
+from fastapi import FastAPI, Depends, HTTPException
+from fastapi import UploadFile, File, Body, status
+from fastapi.responses import StreamingResponse
+from fastapi.security import OAuth2PasswordRequestForm
+from pydantic import BaseModel
+from .security import (
+    get_password_hash, create_access_token, verify_password,
+    decode_access_token, oauth2_scheme, TokenData,
+    ACCESS_TOKEN_EXPIRE_MINUTES
+)
+from .certus_models import User  # Make sure User is imported
+from datetime import timedelta
+import io
+from typing import Optional
+from sqlmodel import Session, select, SQLModel
+from sqlalchemy.orm import selectinload
+from .certus_hire_schemas import RequisitionDetails
+from contextlib import asynccontextmanager
+import uuid
+
+# Import your new models and DB setup
+from .db import get_session, create_db_and_tables, engine
+from .certus_models import Requisition, Candidate, InterviewSession, User
+from .certus_hire_schemas import DAR3 # Your Pydantic model
+from .worker import start_interview_task, process_answer_task
+
+# Import your coordinator (for synchronous tasks)
+from .certus_coordinator import Coordinator
+from .certus_llm_client import get_client
+from .certus_retriever import KBIndex
+from .certus_config import DEFAULT_BASE_URL, DEFAULT_API_KEY, DEFAULT_MODEL, DEFAULT_EMB, KB_DIR
+from .asr_utils import transcribe_audio, ASRError
+from .tts_utils import get_tts_audio, TTSError
+from .certus_config import DEFAULT_TTS_URL, DEFAULT_ASR_URL
+# --- Pydantic API Models (for request bodies) ---
+
+class CandidateLoginRequest(BaseModel):
+    email: str
+    access_code: str
+
+class RequisitionCreate(SQLModel):
+    title: str
+    jd_text: str
+    ats_id: Optional[str] = None
+
+class InterviewCreate(SQLModel):
+    requisition_id: int
+    candidate_email: str
+    candidate_name: str
+    cv_text: str
+
+class AnswerCreate(SQLModel):
+    answer_text: str
+    category: str
+    subtopic: str
+    is_follow_up: bool
+
+class UserCreate(SQLModel):
+    email: str
+    full_name: str
+    password: str
+    role: str = "recruiter"
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+    user: dict
+
+# --- FastAPI App Lifecycle ---
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # On startup, create the DB tables
+    print("Creating database and tables...")
+    create_db_and_tables()
+
+    # Create a default demo user if they don't exist
+    with Session(engine) as session:
+        demo_email = "recruiter@certus.com"
+        # Check by email, not ID
+        default_user = session.exec(
+            select(User).where(User.email == demo_email)
+        ).first() 
+
+        if not default_user:
+            print("Creating demo recruiter user...")
+            # Create user *without* an ID, let the DB assign it
+            demo_user = User(
+                email=demo_email, 
+                full_name="Demo Recruiter", 
+                hashed_password=get_password_hash("password123"), # Give it a real password
+                role="recruiter"
+            )
+            session.add(demo_user)
+            session.commit()
+
+    yield
+    # On shutdown (if needed)
+    print("Shutting down...")
+
+app = FastAPI(title="CertusHire API", lifespan=lifespan)
+
+# --- Helper to get a live coordinator ---
+def get_live_coordinator() -> Coordinator:
+    client = get_client(DEFAULT_BASE_URL, DEFAULT_API_KEY)
+    kb = KBIndex(client, DEFAULT_EMB)
+    kb.load_folder(KB_DIR)
+    coord = Coordinator(client, DEFAULT_MODEL, kb)
+    return coord
+
+# --- API Endpoints ---
+# --- Auth Endpoints ---
+
+@app.post("/api/v1/register", response_model=User)
+def register_user(
+    user_data: UserCreate, 
+    session: Session = Depends(get_session)
+):
+    """Creates a new user with a hashed password."""
+    existing_user = session.exec(
+        select(User).where(User.email == user_data.email)
+    ).first()
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Email already registered")
+
+    hashed_password = get_password_hash(user_data.password)
+
+    # Create a new User DB object
+    db_user = User(
+        email=user_data.email,
+        full_name=user_data.full_name,
+        hashed_password=hashed_password,
+        role=user_data.role
+    )
+
+    session.add(db_user)
+    session.commit()
+    session.refresh(db_user)
+    return db_user
+
+@app.post("/api/v1/login", response_model=Token)
+def login_for_access_token(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    session: Session = Depends(get_session)
+):
+    """Logs in a user and returns a JWT token."""
+    user = session.exec(
+        select(User).where(User.email == form_data.username) # OAuth form uses 'username' for email
+    ).first()
+
+    if not user or not verify_password(form_data.password, user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect email or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": user.email, "role": user.role}, 
+        expires_delta=access_token_expires
+    )
+
+    return Token(
+        access_token=access_token, 
+        token_type="bearer",
+        user={"email": user.email, "full_name": user.full_name, "role": user.role}
+    )
+
+@app.post("/api/v1/candidate-login")
+def candidate_login(
+    data: CandidateLoginRequest,
+    session: Session = Depends(get_session)
+):
+    """
+    Logs in a candidate using their email and a unique access code.
+    Returns the session_uuid if successful.
+    """
+    # We must join InterviewSession with Candidate to check the email
+    statement = select(InterviewSession).join(Candidate).where(
+        Candidate.email == data.email,
+        InterviewSession.access_code == data.access_code.upper(),
+        InterviewSession.status == "invited" # Only allow login for "invited" sessions
+    )
+
+    interview_session = session.exec(statement).first()
+
+    if not interview_session:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or access code, or interview is not in 'invited' state."
+        )
+
+    return {"session_uuid": interview_session.session_uuid}
+
+# --- Dependency to get current user ---
+def get_current_user(
+    token: str = Depends(oauth2_scheme), 
+    session: Session = Depends(get_session)
+) -> User:
+    """Decodes token, gets email, and fetches user from DB."""
+    token_data = decode_access_token(token)
+    user = session.exec(
+        select(User).where(User.email == token_data.email)
+    ).first()
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not found",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return user
+
+@app.get("/api/v1/")
+def get_root():
+    return {"message": "Welcome to CertusHire API"}
+
+# --- Requisition Endpoints ---
+
+@app.post("/api/v1/requisitions", response_model=Requisition)
+def create_requisition(
+    req_data: RequisitionCreate, 
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user)
+):
+    db_req = Requisition(
+        title=req_data.title,
+        jd_text=req_data.jd_text,
+        ats_id=req_data.ats_id,
+        owner_id=current_user.id  # <-- SET OWNER FROM TOKEN
+    )
+    session.add(db_req)
+    session.commit()
+    session.refresh(db_req)
+    return db_req
+
+@app.get("/api/v1/requisitions", response_model=list[Requisition])
+def get_requisitions(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Get all requisitions for the currently logged-in recruiter.
+    """
+    # Only return requisitions OWNED by the current user
+    statement = select(Requisition).where(Requisition.owner_id == current_user.id)
+    requisitions = session.exec(statement).all()
+    return requisitions
+
+@app.get("/api/v1/requisitions/{req_id}", response_model=RequisitionDetails)
+def get_requisition_details(
+    req_id: int,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Get a single requisition by its ID, including its candidates.
+    Ensures the user owns this requisition.
+    """
+    # This explicit query forces SQLAlchemy to load the nested
+    # relationships every time, bypassing the simple query cache.
+    statement = select(Requisition).where(
+        Requisition.id == req_id,
+        Requisition.owner_id == current_user.id
+    ).options(
+        # Force it to load the list of interview_sessions...
+        selectinload(Requisition.interview_sessions)
+        # ...and for each session, also load its related candidate.
+        .selectinload(InterviewSession.candidate)
+    )
+
+    requisition = session.exec(statement).first()
+
+    if not requisition:
+        raise HTTPException(status_code=404, detail="Requisition not found or you do not have access")
+
+    return requisition
+# --- Interview Endpoints ---
+
+@app.post("/api/v1/interviews", response_model=InterviewSession)
+def create_interview(
+    data: InterviewCreate, 
+    session: Session = Depends(get_session)
+):
+    # 1. Find or create candidate (same as before)
+    candidate = session.exec(
+        select(Candidate).where(Candidate.email == data.candidate_email)
+    ).first()
+    if not candidate:
+        candidate = Candidate(
+            email=data.candidate_email,
+            full_name=data.candidate_name,
+            cv_text=data.cv_text
+        )
+        session.add(candidate)
+        session.commit()
+        session.refresh(candidate)
+
+    # 2. Get Requisition (same as before)
+    requisition = session.get(Requisition, data.requisition_id)
+    if not requisition:
+        raise HTTPException(status_code=404, detail="Requisition not found")
+
+    # 3. Create a MINIMAL DAR3 stub
+    dar = DAR3()
+    dar.meta["candidate_name"] = candidate.full_name
+    dar.inputs["jd_text"] = requisition.jd_text
+    dar.inputs["cv_text"] = candidate.cv_text
+
+    # 4. Create the SQL InterviewSession with "invited" status
+    db_session = InterviewSession(
+        session_uuid=str(uuid.uuid4()),
+        requisition_id=requisition.id,
+        candidate_id=candidate.id,
+        dar_data=dar.model_dump(), # Store the minimal stub
+        status="invited" # <-- NEW STATUS
+    )
+    session.add(db_session)
+    session.commit()
+    session.refresh(db_session)
+
+    # 5. DO NOT dispatch the task. Just return.
+    # (In production, we would send an email here)
+    return db_session
+@app.post("/api/v1/interviews/{session_uuid}/start", status_code=202)
+def start_interview(
+    session_uuid: str,
+    session: Session = Depends(get_session)
+):
+    """
+    Called by the candidate when they click 'Start Interview'.
+    This triggers the async resume assessment.
+    """
+    db_session = session.exec(
+        select(InterviewSession).where(InterviewSession.session_uuid == session_uuid)
+    ).first()
+
+    if not db_session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    if db_session.status != "invited":
+        # Don't let them re-start an already started/completed interview
+        raise HTTPException(status_code=400, detail=f"Interview already in progress or completed.")
+
+    # 1. Update status to "processing"
+    db_session.status = "processing"
+    session.add(db_session)
+    session.commit()
+
+    # 2. NOW dispatch the AI task
+    start_interview_task.delay(db_session.session_uuid)
+
+    return {"status": "processing", "message": "Interview task started."}
+
+
+@app.get("/api/v1/interviews/{session_uuid}/status")
+def get_interview_status(
+    session_uuid: str,
+    session: Session = Depends(get_session)
+):
+    """A lightweight endpoint for the frontend to poll."""
+    db_session = session.exec(
+        select(InterviewSession).where(InterviewSession.session_uuid == session_uuid)
+    ).first()
+
+    if not db_session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    return {"status": db_session.status}
+
+@app.get("/api/v1/interviews/{session_uuid}/next-question")
+def get_next_question(
+    session_uuid: str, 
+    session: Session = Depends(get_session)
+):
+    db_session = session.exec(
+        select(InterviewSession).where(InterviewSession.session_uuid == session_uuid)
+    ).first()
+    if not db_session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    dar = DAR3(**db_session.dar_data)
+    coord = get_live_coordinator()
+
+    # This is a SYNCHRONOUS call, just like in your streamlit app
+    action, active_tuple, q_text, q_ctx = coord.get_next_step(dar)
+    
+    # Save the mutated DAR state
+    db_session.dar_data = dar.model_dump()
+    session.add(db_session)
+    session.commit()
+    
+    if action == "SYNTHESIS":
+        return {"action": "SYNTHESIS"}
+    else:
+        return {
+            "action": action,
+            "category": active_tuple[0],
+            "subtopic": active_tuple[1],
+            "question": q_text,
+            "context": q_ctx
+        }
+
+@app.post("/api/v1/interviews/{session_uuid}/answer")
+def submit_answer(
+    session_uuid: str, 
+    answer: AnswerCreate,
+    session: Session = Depends(get_session)
+):
+    db_session = session.exec(
+        select(InterviewSession).where(InterviewSession.session_uuid == session_uuid)
+    ).first()
+    if not db_session:
+        raise HTTPException(status_code=404, detail="Session not found")
+        
+    if db_session.status != "started":
+        raise HTTPException(status_code=400, detail="Interview not started")
+
+    # Dispatch the ASYNC task to process the answer
+    process_answer_task.delay(
+        session_uuid=session_uuid,
+        answer_text=answer.answer_text,
+        category=answer.category,
+        subtopic=answer.subtopic,
+        is_follow_up=answer.is_follow_up
+    )
+
+    return {"status": "processing"}
+
+@app.get("/api/v1/reports/{session_uuid}")
+def get_report(session_uuid: str, session: Session = Depends(get_session)):
+    db_session = session.exec(
+        select(InterviewSession).where(InterviewSession.session_uuid == session_uuid)
+    ).first()
+    if not db_session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    dar = DAR3(**db_session.dar_data)
+    coord = get_live_coordinator()
+
+    # If synthesis isn't done, run it now.
+    if not dar.synthesis.final_score:
+        dar = coord.synthesize(dar)
+        # Save the synthesized data
+        db_session.dar_data = dar.model_dump()
+        session.add(db_session)
+        session.commit()
+
+    return dar.synthesis
+
+# --- Voice I/O Endpoints ---
+
+class TTSRequest(SQLModel):
+    text: str
+
+@app.post("/api/v1/tts")
+async def get_speech_from_text(
+    tts_request: TTSRequest = Body(...)
+):
+    """
+    Proxies a text-to-speech request to the Piper server.
+    """
+    try:
+        audio_bytes = get_tts_audio(
+            text=tts_request.text,
+            tts_url=DEFAULT_TTS_URL
+        )
+        return StreamingResponse(io.BytesIO(audio_bytes), media_type="audio/wav")
+
+    except TTSError as e:
+        raise HTTPException(status_code=500, detail=f"TTS server failed: {e}")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Unexpected TTS error: {e}")
+
+
+@app.post("/api/v1/asr")
+async def get_text_from_speech(
+    file: UploadFile = File(...)
+):
+    """
+    Proxies an audio file to the Whisper ASR server.
+    Uses the refactored asr_utils.
+    """
+    try:
+        audio_bytes = await file.read()
+
+        transcription = transcribe_audio(
+            audio_bytes=audio_bytes,
+            asr_url=DEFAULT_ASR_URL
+        )
+
+        return {"transcription": transcription}
+
+    except ASRError as e:
+        raise HTTPException(status_code=500, detail=f"ASR server failed: {e}")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Unexpected ASR error: {e}")
+    # --- END TEMPORARY REFACTOR ---

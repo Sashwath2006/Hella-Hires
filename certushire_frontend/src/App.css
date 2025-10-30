@@ -1,0 +1,71 @@
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main-nav {
+  padding: 0 var(--spacing-lg);
+  background-color: var(--bg-dark);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.nav-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  height: 60px;
+}
+
+.nav-brand-link {
+  text-decoration: none;
+  color: inherit;
+}
+.nav-brand-link h3 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: var(--brand-secondary);
+}
+
+.nav-links {
+  display: flex;
+  gap: var(--spacing-lg);
+  align-items: center;
+}
+
+.nav-links a {
+  font-weight: 500;
+  color: var(--brand-secondary);
+  text-decoration: none;
+}
+.nav-links a:hover {
+  color: var(--text-light);
+}
+
+.main-content {
+  flex-grow: 1;
+  /* Add this to make login-container's height work */
+  display: flex;
+  flex-direction: column;
+}
+
+.logout-btn {
+  background: none;
+  border: none;
+  color: var(--brand-secondary);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+}
+.logout-btn:hover {
+  color: var(--text-light);
+}
+
+.nav-links span {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
