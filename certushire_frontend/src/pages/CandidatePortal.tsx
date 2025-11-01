@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { apiClient, endInterview } from '../api';
 import { useReactMediaRecorder } from 'react-media-recorder';
+import SpeakingIndicator from '../components/SpeakingIndicator';
 import { InterviewTimer } from '../components/InterviewTimer'; // <-- IMPORT TIMER
 import './CandidatePortal.css';
 
@@ -37,6 +38,7 @@ export function CandidatePortal() {
     const [answerText, setAnswerText] = useState("");
     const [inputMode, setInputMode] = useState<"TYPE" | "SPEAK">("TYPE");
     const [candidateName, setCandidateName] = useState<string | null>(null);
+    const [isTtsPlaying, setIsTtsPlaying] = useState(false);
   
     const [questionAudio, setQuestionAudio] = useState<string | null>(null);
     const audioRef = useRef<HTMLAudioElement>(null);
@@ -216,7 +218,21 @@ export function CandidatePortal() {
 
   useEffect(() => {
     if (questionAudio && audioRef.current) {
-      audioRef.current.play().catch(e => console.warn("Audio autoplay blocked:", e));
+      const audioElement = audioRef.current;
+      const onPlay = () => setIsTtsPlaying(true);
+      const onEnd = () => setIsTtsPlaying(false);
+
+      audioElement.addEventListener('play', onPlay);
+      audioElement.addEventListener('ended', onEnd);
+      audioElement.addEventListener('pause', onEnd);
+
+      audioElement.play().catch(e => console.warn("Audio autoplay blocked:", e));
+
+      return () => {
+        audioElement.removeEventListener('play', onPlay);
+        audioElement.removeEventListener('ended', onEnd);
+        audioElement.removeEventListener('pause', onEnd);
+      };
     }
   }, [questionAudio]);
 
@@ -224,11 +240,13 @@ export function CandidatePortal() {
   const renderContent = () => {
     if (status === "ERROR") {
       return (
+        <SpeakingIndicator isPlaying={false}>
         <div className="interview-card">
           <h2>An Error Occurred</h2>
           <p className="error-message">{error}</p>
           <button onClick={handleStartInterview}>Try Again</button>
         </div>
+        </SpeakingIndicator>
       );
     }
 
@@ -241,6 +259,7 @@ export function CandidatePortal() {
 
     if (status === "WELCOME") {
       return (
+        <SpeakingIndicator isPlaying={false}>
         <div className="interview-card">
           <h2>Welcome{candidateName ? `, ${candidateName}` : ""} to the Interview</h2>
           <p>This is an automated interview for the position.</p>
@@ -248,20 +267,24 @@ export function CandidatePortal() {
           <p><strong>Session ID:</strong> {sessionId}</p>
           <button onClick={handleStartInterview} className="start-interview-btn">Start Interview</button>
         </div>
+        </SpeakingIndicator>
       );
     }
 
     if (status === "COMPLETED") {
       return (
+        <SpeakingIndicator isPlaying={false}>
         <div className="interview-card">
           <h2>Thank You!</h2>
           <p>Your interview is complete. The hiring team will be in touch with the next steps.</p>
         </div>
+        </SpeakingIndicator>
       );
     }
 
     if (status === "QUESTION" && question) {
       return (
+        <SpeakingIndicator isPlaying={isTtsPlaying}>
         <div className="interview-card">
 
           {/* --- NEW HEADER --- */}
@@ -351,6 +374,7 @@ export function CandidatePortal() {
             </div>
           </div>
         </div>
+        </SpeakingIndicator>
       );
     }
 
