@@ -153,7 +153,9 @@ export function CandidatePortal() {
           answer_text: answerText,
           category: question.category, // We still send this internal data
           subtopic: question.subtopic, // We still send this
-          is_follow_up: question.action === "FOLLOW_UP"
+          is_follow_up: question.action === "FOLLOW_UP",
+          question: question.question,
+          context: question.context
         }
       );
       // *** THE LOGIC FIX ***

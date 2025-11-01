@@ -188,13 +188,20 @@ EVAL_SYSTEM = (
     "Respond ONLY as JSON: {\"confidence_delta\": <int in {18,10,5,-8}>, \"rationale\": \"string\"}."
 )
 
-def build_eval_user(question: str, answer: str, category: str, subtopic: str, round_name: str, rubric: Dict[str, Any], ctx_snippets: List[Dict[str, Any]]) -> str:
+def build_eval_user(question: str, answer: str, category: str, subtopic: str, round_name: str, rubric: Dict[str, Any], ctx_snippets: List[Dict[str, Any]], conversation_history: List[Dict[str, str]]) -> str:
     ctx = "\n".join([f"- [{i+1}] {s['snippet']} (Doc: {s['title']} §{s['section']})" for i, s in enumerate(ctx_snippets[:3])])
+    history_str = ""
+    if conversation_history:
+        history_str = "\n\nCONVERSATION HISTORY (for context, do not repeat):\n"
+        for item in conversation_history:
+            history_str += f"Q: {item['question']}\nA: {item['answer']}\n"
+
     return (
         "Rubric (JSON weights):\n" + json.dumps(rubric, ensure_ascii=False) + "\n\n"
         + (f"Evidence snippets (for checking claims):\n{ctx}\n" if ctx_snippets else "") +
         f"Round: {round_name}\nCategory: {category}\nSubtopic: {subtopic}\n"
         f"Question: {question}\nAnswer: {answer}\n"
+        + history_str +
         "Pick delta strictly from {18 strong, 10 decent, 5 weak, -8 incorrect/evasive}.\n"
         "Rationale MUST be a specific, 1-sentence critique."
     )

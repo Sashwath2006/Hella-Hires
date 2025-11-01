@@ -95,7 +95,7 @@ def start_interview_task(session_uuid: str):
 
 
 @celery_app.task(name="process_answer_task")
-def process_answer_task(session_uuid: str, answer_text: str, category: str, subtopic: str, is_follow_up: bool):
+def process_answer_task(session_uuid: str, answer_text: str, category: str, subtopic: str, is_follow_up: bool, context: list, question: str):
     """
     Task to evaluate a candidate's answer.
     This is the core logic from your Streamlit 'submit' button.
@@ -109,15 +109,26 @@ def process_answer_task(session_uuid: str, answer_text: str, category: str, subt
             answer_given = bool(answer_text and answer_text.strip()) and allowed
             sanitized_final = sanitized if answer_given else "(no answer)"
 
-            # 2. Create the Log Item
-            item = InterviewLogItem(
-                q_id=str(uuid.uuid4())[:8],
-                agent=agent,
-                category=category,
-                subtopic=subtopic,
-                question="N/A - loaded from state", # The frontend has this
-                is_follow_up=is_follow_up
-            )
+            # 2. Find the placeholder Log Item
+            item = None
+            for i in reversed(dar.interview_log):
+                if i.status == "Pending":
+                    item = i
+                    break
+            
+            if not item:
+                # This should not happen, but as a fallback, create a new item
+                item = InterviewLogItem(
+                    q_id=str(uuid.uuid4())[:8],
+                    agent=agent,
+                    category=category,
+                    subtopic=subtopic,
+                    question=question, 
+                    is_follow_up=is_follow_up
+                )
+                dar.interview_log.append(item)
+
+            item.status = "Answered" # Mark as answered
             item.result["input_guard_categories"] = categories 
             item.result["input_guard_response"] = ", ".join(categories) if categories else "safe"
             item.user_answer = sanitized_final
@@ -141,6 +152,7 @@ def process_answer_task(session_uuid: str, answer_text: str, category: str, subt
             if category == "Intro":
                 item.result["rationale"] = "Candidate introduction."
                 item.result["transition_phrase"] = "Thank you for that introduction."
+                coord.apply_result(dar, category, subtopic, 0, "Candidate introduction.", sanitized_final, True)
 
             elif not allowed:
                 item.result["rationale"] = "Answer blocked by safety filter."
@@ -161,7 +173,7 @@ def process_answer_task(session_uuid: str, answer_text: str, category: str, subt
                 item.result["rubric_used"] = RUBRICS.get(current_round, {})
 
                 delta, rationale, transition, ev_snips, ev_conf, model_conf, fusion = coord.evaluate_answer(
-                    dar, question_text, sanitized_final, category, subtopic
+                    dar, question_text, sanitized_final, category, subtopic, dar.interview_log
                 )
 
                 item.evidence = ev_snips
@@ -179,8 +191,7 @@ def process_answer_task(session_uuid: str, answer_text: str, category: str, subt
                 else:
                      item.result["rationale"] = rationale
 
-            # 5. Save results
-            dar.interview_log.append(item)
+
             db_session.dar_data = dar.model_dump()
             session.add(db_session)
             session.commit()

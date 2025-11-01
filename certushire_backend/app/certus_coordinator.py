@@ -1,5 +1,6 @@
 import json
 import time
+import uuid
 from typing import Any, Dict, List, Optional, Tuple, Literal
 from openai import OpenAI
 from pydantic import ValidationError
@@ -275,12 +276,12 @@ class Coordinator:
         return f"Let's discuss the topic of {subtopic}.", ctx_snips, ev_conf
 
     # --- Evaluation & Application ---
-    def evaluate_answer(self, dar: DAR3, question: str, answer: str, category: str, subtopic: str) -> Tuple[int, str, str, List[Dict[str, Any]], float, float, float]:
+    def evaluate_answer(self, dar: DAR3, question: str, answer: str, category: str, subtopic: str, history: list) -> Tuple[int, str, str, List[Dict[str, Any]], float, float, float]:
         round_key = dar.meta["routing"]["current_round"]
         rubric = RUBRICS.get(round_key, {"criteria": {}})
         ctx_snips, ev_conf = self._ground_context(dar, category, subtopic, mandatory=(round_key in ("senior","expert")))
         
-        user = build_eval_user(question, answer, category, subtopic, round_key, rubric, ctx_snips) 
+        user = build_eval_user(question, answer, category, subtopic, round_key, rubric, ctx_snips, history) 
         
         raw = oai_chat(self.client, EVAL_SYSTEM, user, self.model, temperature=0.0, max_tokens=220)
         try:
@@ -400,6 +401,7 @@ class Coordinator:
 
         if not dar.interview_log:
             q, ctx = self.generate_intro_question(dar)
+            dar.interview_log.append(InterviewLogItem(q_id=str(uuid.uuid4())[:8], agent=AGENT_NAME[current_round], category="Intro", subtopic="Intro", question=q, is_follow_up=False, status="Pending"))
             return "INTRO", ("Intro", "Intro"), q, ctx
 
         last_item = dar.interview_log[-1]
@@ -411,12 +413,14 @@ class Coordinator:
                 not last_item.is_follow_up): 
                 
                 q, ctx, _ = self.generate_follow_up_question(dar, last_item)
+                dar.interview_log.append(InterviewLogItem(q_id=str(uuid.uuid4())[:8], agent=AGENT_NAME[current_round], category=last_item.category, subtopic=last_item.subtopic, question=q, is_follow_up=True, status="Pending"))
                 return "FOLLOW_UP", (last_item.category, last_item.subtopic), q, ctx
 
         pick = self._pick_next_subtopic(dar)
         if pick:
             category, subtopic = pick
             q, ctx, _ = self.generate_question(dar, category, subtopic)
+            dar.interview_log.append(InterviewLogItem(q_id=str(uuid.uuid4())[:8], agent=AGENT_NAME[current_round], category=category, subtopic=subtopic, question=q, is_follow_up=False, status="Pending"))
             return "NEW_TOPIC", (category, subtopic), q, ctx
 
         dar.meta["ui"]["message_for_user"] = "No new subtopics. Advancing..."

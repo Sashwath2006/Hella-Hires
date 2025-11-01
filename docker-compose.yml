@@ -51,6 +51,9 @@ services:
       CELERY_BACKEND: rpc://
       FRONTEND_URL: http://localhost:5173
       LOG_LEVEL: info
+      LLM_BASE_URL: http://host.docker.internal:8080/v1
+      ASR_URL: http://host.docker.internal:2022/v1/audio/transcriptions
+      TTS_URL: http://host.docker.internal:5000
 
   # 4. Celery Asynchronous Worker
   worker:
@@ -65,6 +68,9 @@ services:
       BROKER_URL: amqp://certus:certus@broker:5672/
       CELERY_BACKEND: rpc://
       LOG_LEVEL: info
+      LLM_BASE_URL: http://host.docker.internal:8080/v1
+      ASR_URL: http://host.docker.internal:2022/v1/audio/transcriptions
+      TTS_URL: http://host.docker.internal:5000
     depends_on:
       db:
         condition: service_healthy

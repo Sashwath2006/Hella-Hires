@@ -54,6 +54,8 @@ class AnswerCreate(SQLModel):
     category: str
     subtopic: str
     is_follow_up: bool
+    context: list # Add context to receive conversation history
+    question: str
 
 class UserCreate(SQLModel):
     email: str
@@ -475,7 +477,9 @@ def submit_answer(
         answer_text=answer.answer_text,
         category=answer.category,
         subtopic=answer.subtopic,
-        is_follow_up=answer.is_follow_up
+        is_follow_up=answer.is_follow_up,
+        context=answer.context,
+        question=answer.question
     )
 
     return {"status": "processing"}
