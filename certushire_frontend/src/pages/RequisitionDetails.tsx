@@ -18,7 +18,15 @@ export function RequisitionDetails() {
   const [inviteName, setInviteName] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteCV, setInviteCV] = useState("");
+  const [cvInputMethod, setCvInputMethod] = useState<"text" | "file">("text");
+  const [cvFile, setCvFile] = useState<File | null>(null);
   const [inviteError, setInviteError] = useState<string | null>(null);
+
+  const handleCvFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      setCvFile(e.target.files[0]);
+    }
+  };
 
   // --- Data Fetching ---
   const fetchRequisitionDetails = async () => {
@@ -68,10 +76,37 @@ export function RequisitionDetails() {
   // --- Event Handlers ---
   const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inviteName || !inviteEmail || !inviteCV) {
-      setInviteError("All fields are required.");
+
+    if (!inviteName || !inviteEmail) {
+      setInviteError("Name and email are required.");
       return;
     }
+
+    let cvText = inviteCV;
+
+    if (cvInputMethod === "file") {
+      if (!cvFile) {
+        setInviteError("Please select a file.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", cvFile);
+
+      try {
+        const response = await apiClient.post<{ cv_text: string }>("/interviews/upload-cv", formData);
+        cvText = response.data.cv_text;
+      } catch (err: any) {
+        setInviteError(`Failed to upload CV: ${err.message}`);
+        return;
+      }
+    }
+
+    if (!cvText) {
+      setInviteError("CV is required.");
+      return;
+    }
+
     setInviteError(null);
 
     try {
@@ -79,7 +114,7 @@ export function RequisitionDetails() {
         requisition_id: Number(reqId),
         candidate_email: inviteEmail,
         candidate_name: inviteName,
-        cv_text: inviteCV,
+        cv_text: cvText,
       });
       
       // Success! Close modal, clear form, and refresh the list
@@ -87,6 +122,8 @@ export function RequisitionDetails() {
       setInviteName("");
       setInviteEmail("");
       setInviteCV("");
+      setCvFile(null);
+      setCvInputMethod("text");
       fetchRequisitionDetails(); // Re-fetch to show the new candidate
     
     } catch (err: any) {
@@ -203,12 +240,25 @@ export function RequisitionDetails() {
               </div>
               <div className="form-group">
                 <label htmlFor="cv">Paste Candidate CV</label>
-                <textarea
-                  id="cv"
-                  value={inviteCV}
-                  onChange={(e) => setInviteCV(e.target.value)}
-                  rows={10}
-                />
+                <div className="cv-input-method-tabs">
+                  <button type="button" className={cvInputMethod === "text" ? "active" : ""} onClick={() => setCvInputMethod("text")}>Text</button>
+                  <button type="button" className={cvInputMethod === "file" ? "active" : ""} onClick={() => setCvInputMethod("file")}>File</button>
+                </div>
+                {cvInputMethod === "text" ? (
+                  <textarea
+                    id="cv"
+                    value={inviteCV}
+                    onChange={(e) => setInviteCV(e.target.value)}
+                    rows={10}
+                  />
+                ) : (
+                  <input
+                    id="cv-file"
+                    type="file"
+                    accept=".pdf"
+                    onChange={handleCvFileChange}
+                  />
+                )}
               </div>
               
               {inviteError && <p className="error-message">{inviteError}</p>}

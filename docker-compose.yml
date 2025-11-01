@@ -55,6 +55,7 @@ services:
       ASR_URL: http://host.docker.internal:2022/v1/audio/transcriptions
       TTS_URL: http://host.docker.internal:5000
 
+
   # 4. Celery Asynchronous Worker
   worker:
     build: ./certushire_backend
@@ -89,7 +90,7 @@ services:
       - ./certushire_frontend:/app
       - /app/node_modules
     environment:
-      VITE_API_BASE_URL: http://localhost:8000
+      VITE_API_BASE_URL: http://api:8000
       NODE_ENV: development
     depends_on:
       - api

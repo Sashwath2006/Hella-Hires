@@ -11,3 +11,7 @@ export const setAuthToken = (token: string | null) => {
     delete apiClient.defaults.headers.common['Authorization'];
   }
 };
+
+export const endInterview = (sessionId: string) => {
+  return apiClient.post(`/interviews/${sessionId}/end-interview`);
+};

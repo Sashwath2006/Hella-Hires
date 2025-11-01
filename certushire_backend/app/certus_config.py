@@ -7,6 +7,7 @@ import pathlib
 DEFAULT_BASE_URL = os.environ.get("LLM_BASE_URL", "http://host.docker.internal:8000/v1")
 DEFAULT_MODEL    = os.environ.get("LLM_MODEL", "local")
 DEFAULT_API_KEY  = os.environ.get("LLM_API_KEY", "not-needed")
+
 DEFAULT_EMB      = os.environ.get("EMB_MODEL", "text-embedding-3-small")  # used if server supports embeddings
 
 # ==============================

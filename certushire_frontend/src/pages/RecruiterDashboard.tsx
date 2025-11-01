@@ -15,6 +15,14 @@ export function RecruiterDashboard() {
   const [showModal, setShowModal] = useState(false);
   const [newReqTitle, setNewReqTitle] = useState("");
   const [newReqJd, setNewReqJd] = useState("");
+  const [jdInputMethod, setJdInputMethod] = useState<"text" | "file">("text");
+  const [jdFile, setJdFile] = useState<File | null>(null);
+
+  const handleJdFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      setJdFile(e.target.files[0]);
+    }
+  };
 
   // --- Data Fetching ---
   const fetchRequisitions = async () => {
@@ -39,14 +47,40 @@ export function RecruiterDashboard() {
   // --- Event Handlers ---
   const handleCreateNew = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newReqTitle || !newReqJd) {
-      alert("Title and JD are required.");
+
+    if (!newReqTitle) {
+      alert("Title is required.");
+      return;
+    }
+
+    let jdText = newReqJd;
+
+    if (jdInputMethod === "file") {
+      if (!jdFile) {
+        alert("Please select a file.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", jdFile);
+
+      try {
+        const response = await apiClient.post<{ jd_text: string }>("/requisitions/upload-jd", formData);
+        jdText = response.data.jd_text;
+      } catch (err: any) {
+        setError(`Failed to upload JD: ${err.message}`);
+        return;
+      }
+    }
+
+    if (!jdText) {
+      alert("JD is required.");
       return;
     }
     
     const newReq: RequisitionCreate = {
       title: newReqTitle,
-      jd_text: newReqJd,
+      jd_text: jdText,
     };
 
     try {
@@ -54,6 +88,8 @@ export function RecruiterDashboard() {
       // Success! Reset form, close modal, and refresh list
       setNewReqTitle("");
       setNewReqJd("");
+      setJdFile(null);
+      setJdInputMethod("text");
       setShowModal(false);
       fetchRequisitions(); // Re-fetch the list
     } catch (err: any) {
@@ -111,13 +147,26 @@ export function RecruiterDashboard() {
               </div>
               <div className="form-group">
                 <label htmlFor="jd">Job Description</label>
-                <textarea
-                  id="jd"
-                  value={newReqJd}
-                  onChange={(e) => setNewReqJd(e.target.value)}
-                  rows={10}
-                  placeholder="Paste the full job description here..."
-                />
+                <div className="jd-input-method-tabs">
+                  <button type="button" className={jdInputMethod === "text" ? "active" : ""} onClick={() => setJdInputMethod("text")}>Text</button>
+                  <button type="button" className={jdInputMethod === "file" ? "active" : ""} onClick={() => setJdInputMethod("file")}>File</button>
+                </div>
+                {jdInputMethod === "text" ? (
+                  <textarea
+                    id="jd"
+                    value={newReqJd}
+                    onChange={(e) => setNewReqJd(e.target.value)}
+                    rows={10}
+                    placeholder="Paste the full job description here..."
+                  />
+                ) : (
+                  <input
+                    id="jd-file"
+                    type="file"
+                    accept=".pdf"
+                    onChange={handleJdFileChange}
+                  />
+                )}
               </div>
               <div className="form-actions">
                 <button type="button" onClick={() => setShowModal(false)} className="btn-secondary">

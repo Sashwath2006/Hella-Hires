@@ -88,6 +88,26 @@
   z-index: 1001;
 }
 
+.jd-input-method-tabs {
+  display: flex;
+  margin-bottom: var(--spacing-md);
+}
+
+.jd-input-method-tabs button {
+  background-color: transparent;
+  border: 1px solid var(--border-color);
+  border-bottom: none;
+  padding: var(--spacing-sm) var(--spacing-md);
+  cursor: pointer;
+  border-radius: var(--border-radius) var(--border-radius) 0 0;
+  margin-right: var(--spacing-sm);
+}
+
+.jd-input-method-tabs button.active {
+  background-color: var(--bg-dark-card);
+  border-bottom: 1px solid var(--bg-dark-card);
+}
+
 .form-group {
   margin-bottom: var(--spacing-lg);
 }

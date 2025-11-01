@@ -11,12 +11,16 @@ from .security import (
 from .certus_models import User  # Make sure User is imported
 from datetime import timedelta
 import io
+import os
 from typing import Optional
 from sqlmodel import Session, select, SQLModel
 from sqlalchemy.orm import selectinload
 from .certus_hire_schemas import RequisitionDetails
 from contextlib import asynccontextmanager
 import uuid
+import logging
+
+logging.basicConfig(level=logging.INFO)
 
 # Import your new models and DB setup
 from .db import get_session, create_db_and_tables, engine
@@ -236,6 +240,23 @@ def create_requisition(
     session.refresh(db_req)
     return db_req
 
+import fitz  # PyMuPDF
+
+@app.post("/api/v1/requisitions/upload-jd")
+def upload_jd(
+    file: UploadFile = File(...),
+):
+    """Uploads a JD file, parses it, and returns the text."""
+    try:
+        doc = fitz.open(stream=file.file.read(), filetype="pdf")
+        text = ""
+        for page in doc:
+            text += page.get_text()
+        return {"jd_text": text}
+    except Exception as e:
+        logging.error(f"Failed to parse JD: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to parse JD: {e}")
+
 @app.get("/api/v1/requisitions", response_model=list[Requisition])
 def get_requisitions(
     session: Session = Depends(get_session),
@@ -278,6 +299,21 @@ def get_requisition_details(
 
     return requisition
 # --- Interview Endpoints ---
+
+@app.post("/api/v1/interviews/upload-cv")
+def upload_cv(
+    file: UploadFile = File(...),
+):
+    """Uploads a CV file, parses it, and returns the text."""
+    try:
+        doc = fitz.open(stream=file.file.read(), filetype="pdf")
+        text = ""
+        for page in doc:
+            text += page.get_text()
+        return {"cv_text": text}
+    except Exception as e:
+        logging.error(f"Failed to parse CV: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to parse CV: {e}")
 
 @app.post("/api/v1/interviews", response_model=InterviewSession)
 def create_interview(
@@ -441,20 +477,32 @@ def end_current_round(
     dar = DAR3(**db_session.dar_data)
     coord = get_live_coordinator()
 
-    # This is the logic from the Streamlit 'End Round' button
-    # It checks if the round is complete and advances if so.
-    advanced = coord.maybe_advance_round(dar)
+    coord.force_advance_round(dar)
 
-    if not advanced:
-        # If the round isn't over, force it to end by setting status to None
-        # This will trigger SYNTHESIS on the next call to get_next_question
-        dar.meta["routing"]["current_round"] = None
+    db_session.add(db_session)
+    session.commit()
 
-    db_session.dar_data = dar.model_dump()
+    return {"status": "round_ended", "advanced": True}
+
+@app.post("/api/v1/interviews/{session_uuid}/end-interview", status_code=200)
+def end_interview(
+    session_uuid: str,
+    session: Session = Depends(get_session)
+):
+    """
+    Called by the candidate to manually end the entire interview.
+    """
+    db_session = session.exec(
+        select(InterviewSession).where(InterviewSession.session_uuid == session_uuid)
+    ).first()
+    if not db_session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    db_session.status = "completed"
     session.add(db_session)
     session.commit()
 
-    return {"status": "round_ended", "advanced": advanced}
+    return {"status": "completed", "message": "Interview ended successfully."}
 
 @app.post("/api/v1/interviews/{session_uuid}/answer")
 def submit_answer(

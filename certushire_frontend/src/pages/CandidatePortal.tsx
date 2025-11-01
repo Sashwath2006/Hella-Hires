@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import { apiClient } from '../api';
+import { apiClient, endInterview } from '../api';
 import { useReactMediaRecorder } from 'react-media-recorder';
 import { InterviewTimer } from '../components/InterviewTimer'; // <-- IMPORT TIMER
 import './CandidatePortal.css';
@@ -186,6 +186,20 @@ export function CandidatePortal() {
     }
   };
 
+  const handleEndInterview = async () => {
+    if (!sessionId) return;
+    if (window.confirm("Are you sure you want to end the interview?")) {
+      setStatus("PROCESSING");
+      try {
+        await endInterview(sessionId);
+        setStatus("COMPLETED");
+      } catch (err: any) {
+        setError(`Failed to end interview: ${err.message}`);
+        setStatus("ERROR");
+      }
+    }
+  };
+
   // --- Effects ---
   useEffect(() => {
     if (sessionId) {
@@ -253,7 +267,7 @@ export function CandidatePortal() {
           </div>
 
           <div className="question-text">
-            <p>{question.question}</p>
+            <p>{question.question}</p>.
           </div>
 
           {questionAudio && (
@@ -311,6 +325,9 @@ export function CandidatePortal() {
             <div className="main-actions">
               <button className="btn-secondary" onClick={handleEndRound}>
                 End Round
+              </button>
+              <button className="btn-danger" onClick={handleEndInterview}>
+                End Interview
               </button>
               <button 
                 className="submit-answer-btn" 
