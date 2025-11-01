@@ -11,20 +11,16 @@
   align-items: center;
   margin-bottom: var(--spacing-xl);
   padding-bottom: var(--spacing-md);
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid #dee2e6;
 }
 
 .dashboard-header h2 {
   margin: 0;
+  color: var(--text-dark);
 }
 
 .create-btn {
-  background-color: var(--brand-primary);
-  color: white;
-  border: none;
-}
-.create-btn:hover {
-  background-color: var(--brand-primary-hover);
+  composes: btn btn-primary from "../index.css";
 }
 
 .error-message {
@@ -38,27 +34,35 @@
 }
 
 .req-card {
-  background-color: var(--bg-dark-card);
-  border: 1px solid var(--border-color);
+  background-color: #fff;
+  border: 1px solid #dee2e6;
   border-radius: var(--border-radius);
   padding: var(--spacing-lg);
   display: flex;
   flex-direction: column;
+  box-shadow: 0 2px 4px rgba(0,0,0,.05);
+  transition: all 0.2s ease-in-out;
+}
+
+.req-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 12px rgba(0,0,0,.1);
 }
 
 .req-card h3 {
   margin-top: 0;
   margin-bottom: var(--spacing-sm);
-  color: var(--brand-secondary);
+  color: var(--brand-primary);
 }
 
 .req-card p {
   margin: 0.25rem 0;
   flex-grow: 1;
-  color: var(--text-dim);
+  color: var(--text-dark);
 }
 .req-card p strong {
-  color: var(--text-light);
+  color: var(--text-dark);
+  font-weight: 600;
 }
 
 .req-card button {
@@ -72,7 +76,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(0, 0, 0, 0.7);
+  background-color: rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -80,12 +84,13 @@
 }
 
 .modal-content {
-  background-color: var(--bg-dark-card);
+  background-color: #fff;
   padding: var(--spacing-xl);
   border-radius: var(--border-radius);
   width: 90%;
   max-width: 600px;
   z-index: 1001;
+  box-shadow: 0 4px 20px rgba(0,0,0,.2);
 }
 
 .jd-input-method-tabs {
@@ -95,7 +100,7 @@
 
 .jd-input-method-tabs button {
   background-color: transparent;
-  border: 1px solid var(--border-color);
+  border: 1px solid #dee2e6;
   border-bottom: none;
   padding: var(--spacing-sm) var(--spacing-md);
   cursor: pointer;
@@ -104,8 +109,8 @@
 }
 
 .jd-input-method-tabs button.active {
-  background-color: var(--bg-dark-card);
-  border-bottom: 1px solid var(--bg-dark-card);
+  background-color: #fff;
+  border-bottom: 1px solid #fff;
 }
 
 .form-group {
@@ -124,27 +129,20 @@
   margin-top: var(--spacing-xl);
 }
 
-.btn-primary {
-  background-color: var(--brand-primary);
-  color: white;
-}
-.btn-secondary {
-  background-color: var(--bg-dark-hover);
-  color: var(--text-light);
-}
 .view-candidates-link {
   margin-top: 1rem;
-  background-color: #3a3a3a;
-  border: 1px solid #555;
-  color: #eee;
+  background-color: var(--brand-secondary);
+  border: 1px solid var(--brand-secondary);
+  color: #fff;
   padding: 0.6em 1.2em;
   font-size: 1em;
   font-weight: 500;
-  border-radius: 8px;
+  border-radius: var(--border-radius);
   text-decoration: none;
   text-align: center;
+  display: block;
 }
 .view-candidates-link:hover {
-  background-color: #4a4a4a;
-  border-color: #777;
+  background-color: #5a6268;
+  border-color: #545b62;
 }

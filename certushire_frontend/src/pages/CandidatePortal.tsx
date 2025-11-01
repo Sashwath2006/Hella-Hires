@@ -23,90 +23,97 @@ interface Question {
   round_time_mins: number;
   interview_start_time: number;
   round_start_time: number;
+  current_round_num: number;
+  total_rounds: number;
 }
 
 // --- Component ---
 export function CandidatePortal() {
-  const { sessionId } = useParams<{ sessionId: string }>();
-
-  const [status, setStatus] = useState<InterviewStatus>("LOADING");
-  const [error, setError] = useState<string | null>(null);
-  const [question, setQuestion] = useState<Question | null>(null);
-  const [answerText, setAnswerText] = useState("");
-  const [inputMode, setInputMode] = useState<"TYPE" | "SPEAK">("TYPE");
-
-  const [questionAudio, setQuestionAudio] = useState<string | null>(null);
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const {
-    status: recordStatus,
-    startRecording,
-    stopRecording,
-    mediaBlobUrl,
-    clearBlobUrl,
-  } = useReactMediaRecorder({ audio: true, blobPropertyBag: { type: 'audio/wav' } });
-
-  // --- API Functions ---
-
-  const fetchNextQuestion = async () => {
-    setStatus("PROCESSING");
-    setError(null);
-    setQuestionAudio(null);
-    clearBlobUrl();
-
-    try {
-      const response = await apiClient.get<Question>(
-        `/interviews/${sessionId}/next-question`
-      );
-
-      if (response.data.action === "SYNTHESIS") {
-        setStatus("COMPLETED");
-        setQuestion(null);
-      } else {
-        setQuestion(response.data);
-        setAnswerText("");
-        setStatus("QUESTION");
-        fetchTTS(response.data.question);
-      }
-    } catch (err: any) {
-      setError(`Failed to fetch next question: ${err.message}`);
-      setStatus("ERROR");
-    }
-  };
-
-  const handleStartInterview = async () => {
-    if (!sessionId) return;
-    setStatus("PROCESSING_INTAKE");
-    setError(null);
-    try {
-      await apiClient.post(`/interviews/${sessionId}/start`);
-      pollForStatus();
-    } catch (err: any) {
-      setError(`Failed to start interview: ${err.message}`);
-      setStatus("ERROR");
-    }
-  };
-
-  const pollForStatus = async () => {
-    if (!sessionId) return;
-    try {
-      const response = await apiClient.get(`/interviews/${sessionId}/status`);
-      const status = response.data.status;
-
-      if (status === "started") {
-        fetchNextQuestion();
-      } else if (status === "processing" || status === "invited") {
-        setTimeout(pollForStatus, 2000);
-      } else {
-        setError("Failed to prepare the interview. Please contact support.");
+    const { sessionId } = useParams<{ sessionId: string }>();
+  
+    const [status, setStatus] = useState<InterviewStatus>("LOADING");
+    const [error, setError] = useState<string | null>(null);
+    const [question, setQuestion] = useState<Question | null>(null);
+    const [answerText, setAnswerText] = useState("");
+    const [inputMode, setInputMode] = useState<"TYPE" | "SPEAK">("TYPE");
+    const [candidateName, setCandidateName] = useState<string | null>(null);
+  
+    const [questionAudio, setQuestionAudio] = useState<string | null>(null);
+    const audioRef = useRef<HTMLAudioElement>(null);
+    const {
+      status: recordStatus,
+      startRecording,
+      stopRecording,
+      mediaBlobUrl,
+      clearBlobUrl,
+    } = useReactMediaRecorder({ audio: true, blobPropertyBag: { type: 'audio/wav' } });
+  
+    // --- API Functions ---
+  
+    const fetchNextQuestion = async () => {
+      setStatus("PROCESSING");
+      setError(null);
+      setQuestionAudio(null);
+      clearBlobUrl();
+  
+      try {
+        const response = await apiClient.get<Question>(
+          `/interviews/${sessionId}/next-question`
+        );
+  
+        if (response.data.action === "SYNTHESIS") {
+          setStatus("COMPLETED");
+          setQuestion(null);
+        } else {
+          setQuestion(response.data);
+          setAnswerText("");
+          setStatus("QUESTION");
+          fetchTTS(response.data.question);
+        }
+      } catch (err: any) {
+        setError(`Failed to fetch next question: ${err.message}`);
         setStatus("ERROR");
       }
-    } catch (err: any) {
-      setError(`Failed to get interview status: ${err.message}`);
-      setStatus("ERROR");
-    }
-  };
-
-  const fetchTTS = async (text: string) => {
+    };
+  
+    const handleStartInterview = async () => {
+      if (!sessionId) return;
+      setStatus("PROCESSING_INTAKE");
+      setError(null);
+      try {
+        const response = await apiClient.post<{status: string, message: string}> ( `/interviews/${sessionId}/start`);
+        if(response.data.status) { // if the response contains status, it means the API returned the status
+          pollForStatus();
+        }
+      } catch (err: any) {
+        setError(`Failed to start interview: ${err.message}`);
+        setStatus("ERROR");
+      }
+    };
+  
+    const pollForStatus = async () => {
+      if (!sessionId) return;
+      try {
+        const response = await apiClient.get<{status: string, candidate_name?: string}>(`/interviews/${sessionId}/status`);
+        const status = response.data.status;
+        if (response.data.candidate_name) {
+          setCandidateName(response.data.candidate_name);
+        }
+  
+        if (status === "started") {
+          fetchNextQuestion();
+        } else if (status === "processing" || status === "invited") {
+          setTimeout(pollForStatus, 2000);
+        } else {
+          setError("Failed to prepare the interview. Please contact support.");
+          setStatus("ERROR");
+        }
+      } catch (err: any) {
+        setError(`Failed to get interview status: ${err.message}`);
+        setStatus("ERROR");
+      }
+    };
+    const fetchTTS = async (text: string) => {
     try {
       const response = await apiClient.post(
         '/tts',
@@ -235,7 +242,7 @@ export function CandidatePortal() {
     if (status === "WELCOME") {
       return (
         <div className="interview-card">
-          <h2>Welcome to the Interview</h2>
+          <h2>Welcome{candidateName ? `, ${candidateName}` : ""} to the Interview</h2>
           <p>This is an automated interview for the position.</p>
           <p>When you are ready, click "Start Interview" to begin.</p>
           <p><strong>Session ID:</strong> {sessionId}</p>
@@ -260,6 +267,11 @@ export function CandidatePortal() {
           {/* --- NEW HEADER --- */}
           <div className="interview-header">
             <div className="round-name">{question.round_display_name}</div>
+            {question.total_rounds > 0 && (
+              <div className="interview-progress">
+                Round {question.current_round_num} of {question.total_rounds}
+              </div>
+            )}
             <InterviewTimer 
               startTime={question.round_start_time} 
               durationMins={question.round_time_mins}
@@ -324,7 +336,7 @@ export function CandidatePortal() {
             </button>
             <div className="main-actions">
               <button className="btn-secondary" onClick={handleEndRound}>
-                End Round
+                Finish Round & Go to Next
               </button>
               <button className="btn-danger" onClick={handleEndInterview}>
                 End Interview

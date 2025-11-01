@@ -197,7 +197,7 @@ def candidate_login(
             detail="Invalid email or access code, or interview is not in 'invited' state."
         )
 
-    return {"session_uuid": interview_session.session_uuid}
+    return {"session_uuid": interview_session.session_uuid, "candidate_name": interview_session.candidate.full_name}
 
 # --- Dependency to get current user ---
 def get_current_user(
@@ -404,7 +404,7 @@ def get_interview_status(
     if not db_session:
         raise HTTPException(status_code=404, detail="Session not found")
 
-    return {"status": db_session.status}
+    return {"status": db_session.status, "candidate_name": db_session.candidate.full_name}
 
 @app.get("/api/v1/interviews/{session_uuid}/next-question")
 def get_next_question(
@@ -448,7 +448,7 @@ def get_next_question(
 
         # --- HIDE INTERNAL DATA ---
         "category": active_tuple[0], # Frontend will still use this for the /answer payload
-        "subtopic": active_tuple[1], # Frontend will still use this for the /answer payload
+        "subtopic": active_tuple[1], # Frontend will still use this
 
         # --- ADD UI DATA ---
         "round_display_name": f"Round {round_num}: {round_name}",
@@ -456,7 +456,9 @@ def get_next_question(
         "total_time_mins": dar.constraints.get("total_max_time_mins", 60),
         "round_time_mins": dar.constraints.get("per_round_time_mins", {}).get(current_round_key, 10),
         "interview_start_time": dar.meta.get("timestamps", {}).get("interview_start", 0),
-        "round_start_time": dar.meta.get("timestamps", {}).get("round_start", 0)
+        "round_start_time": dar.meta.get("timestamps", {}).get("round_start", 0),
+        "current_round_num": round_num,
+        "total_rounds": len(dar.meta.get("routing", {}).get("round_order", []))
     }
 
 @app.post("/api/v1/interviews/{session_uuid}/end-round", status_code=202)
@@ -551,7 +553,7 @@ def get_report(session_uuid: str, session: Session = Depends(get_session)):
         session.add(db_session)
         session.commit()
 
-    return dar.synthesis
+    return dar
 
 # --- Voice I/O Endpoints ---
 

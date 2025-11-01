@@ -10,15 +10,23 @@
 .hm-header {
   margin-bottom: 2rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid #444;
+  border-bottom: 1px solid #dee2e6;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 .hm-header h2 {
-  margin: 0 0 0.25rem 0;
+  margin: 0;
 }
 .hm-header p {
   margin: 0;
   font-size: 0.9rem;
-  color: #aaa;
+  color: var(--text-dim);
+}
+
+.header-actions {
+  display: flex;
+  gap: var(--spacing-md);
 }
 
 /* --- KPI Grid --- */
@@ -30,14 +38,15 @@
 }
 
 .kpi-card {
-  background-color: #2a2a2a;
-  border: 1px solid #444;
-  border-radius: 8px;
+  background-color: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: var(--border-radius);
   padding: 1.5rem;
+  box-shadow: 0 2px 4px rgba(0,0,0,.05);
 }
 .kpi-title {
   font-size: 0.9rem;
-  color: #aaa;
+  color: var(--text-dim);
   margin-bottom: 0.5rem;
 }
 .kpi-value {
@@ -47,10 +56,10 @@
 }
 .kpi-desc {
   font-size: 0.9rem;
-  color: #888;
+  color: var(--text-dim);
 }
 .kpi-card.gap-card .kpi-value {
-  color: #e6a23c; /* Yellow for gap */
+  color: var(--color-warning);
 }
 
 /* --- Summary Grid --- */
@@ -62,23 +71,24 @@
 }
 
 .summary-card {
-  background-color: #2a2a2a;
-  border: 1px solid #444;
-  border-radius: 8px;
+  background-color: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: var(--border-radius);
   padding: 1.5rem;
+  box-shadow: 0 2px 4px rgba(0,0,0,.05);
 }
 .summary-card h3 {
   margin-top: 0;
 }
 .safety-card {
-  border-left: 4px solid #e6a23c;
+  border-left: 4px solid var(--color-warning);
 }
 .safety-warning {
-  color: #f56c6c;
+  color: var(--color-error);
   font-weight: 500;
 }
 .safety-ok {
-  color: #67c23a;
+  color: var(--color-success);
 }
 
 /* --- Charts Grid --- */
@@ -90,10 +100,11 @@
 }
 
 .chart-container {
-  background-color: #2a2a2a;
-  border: 1px solid #444;
-  border-radius: 8px;
+  background-color: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: var(--border-radius);
   padding: 1.5rem;
+  box-shadow: 0 2px 4px rgba(0,0,0,.05);
 }
 .chart-container h3 {
   margin-top: 0;
@@ -101,10 +112,11 @@
 
 /* --- Resume Pillars --- */
 .resume-pillars-container {
-  background-color: #2a2a2a;
-  border: 1px solid #444;
-  border-radius: 8px;
+  background-color: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: var(--border-radius);
   padding: 1.5rem;
+  box-shadow: 0 2px 4px rgba(0,0,0,.05);
 }
 .resume-pillars-container h3 {
   margin-top: 0;
@@ -115,13 +127,14 @@
   gap: 1rem;
 }
 .pillar-card {
-  background-color: #333;
+  background-color: #f8f9fa;
   border-radius: 4px;
   padding: 1rem;
+  border: 1px solid #e9ecef;
 }
 .pillar-card h4 {
   margin: 0 0 0.5rem 0;
-  color: #00aaff;
+  color: var(--brand-primary);
 }
 .pillar-score {
   font-size: 1.25rem;
@@ -130,14 +143,48 @@
 }
 .pillar-rationale {
   font-size: 0.9rem;
-  color: #ccc;
+  color: var(--text-dark);
   margin: 0;
 }
 
 /* --- Tooltip --- */
 .custom-tooltip {
-  background-color: #1a1a1a;
+  background-color: #fff;
   padding: 0.5rem 1rem;
-  border: 1px solid #555;
+  border: 1px solid #dee2e6;
   border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0,0,0,.05);
+}
+
+/* --- Modal Styles --- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: #fff;
+  padding: 2rem;
+  border-radius: var(--border-radius);
+  width: 90%;
+  max-width: 800px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.resume-text {
+  white-space: pre-wrap; /* Preserves whitespace and wraps text */
+  font-family: monospace;
+  background-color: #f8f9fa;
+  padding: 1rem;
+  border-radius: 4px;
+  border: 1px solid #dee2e6;
 }

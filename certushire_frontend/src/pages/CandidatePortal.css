@@ -11,32 +11,34 @@
 .loader {
   font-size: 1.5rem;
   font-weight: 500;
-  color: #aaa;
+  color: var(--text-dim);
 }
 
 .interview-card {
   width: 100%;
   max-width: 800px;
-  background-color: #2a2a2a;
-  border: 1px solid #444;
-  border-radius: 8px;
+  background-color: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: var(--border-radius);
   padding: 2.5rem;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,.08);
 }
 
 .interview-card h2 {
   margin-top: 0;
   text-align: center;
+  color: var(--text-dark);
 }
 
 .question-header {
   display: flex;
   justify-content: space-between;
   font-size: 0.9rem;
-  color: #aaa;
-  border-bottom: 1px solid #444;
+  color: var(--text-dim);
+  border-bottom: 1px solid #dee2e6;
   padding-bottom: 1rem;
 }
 
@@ -55,25 +57,26 @@
 .answer-mode-toggle button {
   padding: 0.5rem 1rem;
   font-size: 1rem;
-  background-color: #3a3a3a;
-  border: 1px solid #555;
-  color: #eee;
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  color: var(--text-dark);
   border-radius: 4px;
   cursor: pointer;
 }
 
 .answer-mode-toggle button.active {
-  background-color: #007bff;
-  border-color: #007bff;
+  background-color: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #fff;
 }
 
 .answer-textarea {
   width: 100%;
   padding: 0.75rem;
-  background-color: #1a1a1a;
-  border: 1px solid #555;
+  background-color: #fff;
+  border: 1px solid #ced4da;
   border-radius: 4px;
-  color: #eee;
+  color: var(--text-dark);
   font-size: 1rem;
   box-sizing: border-box;
   resize: vertical;
@@ -85,7 +88,7 @@
   align-items: center;
   gap: 1rem;
   padding: 1rem;
-  background-color: #333;
+  background-color: #f8f9fa;
   border-radius: 4px;
 }
 
@@ -98,26 +101,8 @@
 }
 
 .submit-answer-btn {
-  padding: 0.75rem 1.5rem;
-  font-size: 1.1rem;
-  font-weight: 600;
-  background-color: #007bff;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  align-self: flex-end;
+  composes: btn btn-primary from "../index.css";
 }
-
-.submit-answer-btn:disabled {
-  background-color: #555;
-  cursor: not-allowed;
-}
-
-.submit-answer-btn:hover:not(:disabled) {
-  background-color: #0056b3;
-}
-
 
 .question-audio {
   width: 100%;
@@ -135,32 +120,20 @@
 }
 
 .transcribe-btn {
-  padding: 0.5rem 1rem;
-  background-color: #67c23a;
-  border: none;
-  color: white;
-  border-radius: 4px;
-  cursor: pointer;
-}
-.transcribe-btn:hover {
-  background-color: #529b2e;
+  composes: btn btn-success from "../index.css";
 }
 
 .start-interview-btn {
-  background-color: var(--brand-primary);
-  color: white;
+  composes: btn btn-primary from "../index.css";
   padding: 0.75rem 1.5rem;
   font-size: 1.1rem;
-}
-.start-interview-btn:hover {
-  background-color: var(--brand-primary-hover);
 }
 
 .interview-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid #dee2e6;
   padding-bottom: var(--spacing-md);
   margin-bottom: var(--spacing-md);
 }
@@ -177,7 +150,7 @@
 .timer-time {
   font-size: 1.1rem;
   font-weight: 500;
-  color: var(--text-light);
+  color: var(--text-dark);
   margin-left: 0.5rem;
 }
 
@@ -186,7 +159,7 @@
   justify-content: space-between;
   align-items: center;
   margin-top: var(--spacing-lg);
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid #dee2e6;
   padding-top: var(--spacing-lg);
 }
 
@@ -195,11 +168,12 @@
   gap: var(--spacing-md);
 }
 
-.btn-secondary {
-  background-color: var(--bg-dark-card);
-  border: 1px solid var(--border-color);
+.btn-danger {
+  composes: btn;
+  background-color: var(--color-error);
+  color: #fff;
 }
-.btn-secondary:hover {
-  background-color: var(--bg-dark);
-  border-color: var(--text-dim);
+
+.btn-danger:hover {
+  background-color: #c82333;
 }

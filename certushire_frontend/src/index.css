@@ -5,28 +5,30 @@
   --font-main: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
   
   /* Colors */
-  --bg-darkest: #1a1a1a;
-  --bg-dark: #242424;
+  --bg-darkest: #121212;
+  --bg-dark: #1e1e1e;
+  --bg-light: #f9f9f9;
   --bg-dark-card: #2a2a2a;
-  --border-color: #444;
+  --border-color: #333;
 
-  --text-light: rgba(255, 255, 255, 0.87);
-  --text-dim: #aaa;
+  --text-light: #ffffff;
+  --text-dark: #212529;
+  --text-dim: #adb5bd;
   
   --brand-primary: #007bff;
   --brand-primary-hover: #0056b3;
-  --brand-secondary: #00aaff;
+  --brand-secondary: #6c757d;
   
-  --color-success: #67c23a;
-  --color-warning: #e6a23c;
-  --color-error: #f56c6c;
+  --color-success: #28a745;
+  --color-warning: #ffc107;
+  --color-error: #dc3545;
 
   /* Sizing */
   --spacing-sm: 0.5rem;
   --spacing-md: 1rem;
   --spacing-lg: 1.5rem;
   --spacing-xl: 2rem;
-  --border-radius: 8px;
+  --border-radius: 6px;
 }
 
 /* 2. Apply a CSS Reset for consistency */
@@ -40,8 +42,9 @@
 body {
   margin: 0;
   font-family: var(--font-main);
-  background-color: var(--bg-darkest);
-  color: var(--text-light);
+  background-color: var(--bg-light);
+  color: var(--text-dark);
+  line-height: 1.6;
   min-height: 100vh;
 }
 
@@ -54,14 +57,28 @@ button,
   padding: 0.6em 1.2em;
   font-size: 1em;
   font-weight: 500;
-  background-color: var(--bg-dark);
-  border-color: var(--border-color);
   cursor: pointer;
   transition: all 0.2s ease;
 }
-button:hover {
-  border-color: var(--brand-secondary);
+
+.btn-primary {
+  background-color: var(--brand-primary);
+  color: var(--text-light);
 }
+
+.btn-primary:hover {
+  background-color: var(--brand-primary-hover);
+}
+
+.btn-secondary {
+  background-color: var(--brand-secondary);
+  color: var(--text-light);
+}
+
+.btn-secondary:hover {
+  background-color: #5a6268;
+}
+
 button:disabled {
   background-color: var(--bg-dark);
   border-color: var(--border-color);
@@ -74,16 +91,18 @@ input,
 textarea {
   width: 100%;
   padding: 0.75rem;
-  background-color: var(--bg-darkest);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  color: var(--text-light);
+  background-color: #fff;
+  border: 1px solid #ced4da;
+  border-radius: var(--border-radius);
+  color: var(--text-dark);
   font-size: 1rem;
   box-sizing: border-box;
+  transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
 }
+
 input:focus,
 textarea:focus {
   outline: none;
   border-color: var(--brand-primary);
-  box-shadow: 0 0 0 2px var(--brand-primary-hover);
+  box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
 }

@@ -3,16 +3,17 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { apiClient } from '../api';
-import type { Synthesis } from '../types';
+import type { DAR } from '../types';
 import { SkillRadarChart } from '../components/SkillRadarChart';
 import { DepthBarChart } from '../components/DepthBarChart';
 import './HMReport.css'; // We'll create this
 
 export function HMReport() {
   const { sessionId } = useParams<{ sessionId: string }>();
-  const [synthesis, setSynthesis] = useState<Synthesis | null>(null);
+  const [dar, setDar] = useState<DAR | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showResume, setShowResume] = useState(false);
 
   useEffect(() => {
     const fetchReport = async () => {
@@ -20,10 +21,10 @@ export function HMReport() {
       setLoading(true);
       setError(null);
       try {
-        const response = await apiClient.get<Synthesis>(
+        const response = await apiClient.get<DAR>(
           `/reports/${sessionId}`
         );
-        setSynthesis(response.data);
+        setDar(response.data);
       } catch (err: any) {
         setError(`Failed to fetch report: ${err.message}`);
       } finally {
@@ -32,6 +33,17 @@ export function HMReport() {
     };
     fetchReport();
   }, [sessionId]);
+
+  const handleDownloadDar = () => {
+    if (!dar) return;
+    const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(
+      JSON.stringify(dar, null, 2)
+    )}`;
+    const link = document.createElement("a");
+    link.href = jsonString;
+    link.download = `DAR_Report_${sessionId}.json`;
+    link.click();
+  };
 
   // --- Render Logic ---
   if (loading) {
@@ -42,9 +54,11 @@ export function HMReport() {
     return <div className="error-message">{error}</div>;
   }
 
-  if (!synthesis) {
+  if (!dar || !dar.synthesis) {
     return <p>No synthesis data found for this session.</p>;
   }
+
+  const { synthesis } = dar;
 
   // Transform radar data from object to array for Recharts
   const radarChartData = synthesis.radar_data 
@@ -67,7 +81,22 @@ export function HMReport() {
       <header className="hm-header">
         <h2>Interview Report: {synthesis.resume_assessment?.verdict || 'N/A'}</h2>
         <p>Session ID: {sessionId}</p>
+        <div className="header-actions">
+          <button onClick={() => setShowResume(true)} className="btn-secondary">View Resume</button>
+          <button onClick={handleDownloadDar} className="btn-primary">Download DAR</button>
+        </div>
       </header>
+
+      {/* --- Resume Modal --- */}
+      {showResume && (
+        <div className="modal-overlay" onClick={() => setShowResume(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h3>Candidate Resume</h3>
+            <pre className="resume-text">{dar.inputs?.cv_text || "No resume text found."}</pre>
+            <button onClick={() => setShowResume(false)} className="btn-secondary">Close</button>
+          </div>
+        </div>
+      )}
 
       {/* --- 1. Top-Line "Hype vs. Reality" KPIs --- */}
       <div className="kpi-grid">

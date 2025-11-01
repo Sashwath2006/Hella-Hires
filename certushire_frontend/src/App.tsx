@@ -30,7 +30,6 @@ function App() {
               <>
                 <span>Welcome, {user?.full_name}</span>
                 <Link to="/recruiter">Recruiter Portal</Link>
-                <Link to="/hm/test-uuid">HM Report (Demo)</Link>
                 <button onClick={logout} className="logout-btn">
                   Logout
                 </button>

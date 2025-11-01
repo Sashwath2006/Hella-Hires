@@ -6,8 +6,9 @@
 
 .main-nav {
   padding: 0 var(--spacing-lg);
-  background-color: var(--bg-dark);
-  border-bottom: 1px solid var(--border-color);
+  background-color: #fff;
+  border-bottom: 1px solid #dee2e6;
+  box-shadow: 0 2px 4px rgba(0,0,0,.08);
 }
 
 .nav-content {
@@ -27,7 +28,7 @@
 .nav-brand-link h3 {
   margin: 0;
   font-size: 1.5rem;
-  color: var(--brand-secondary);
+  color: var(--brand-primary);
 }
 
 .nav-links {
@@ -38,16 +39,16 @@
 
 .nav-links a {
   font-weight: 500;
-  color: var(--brand-secondary);
+  color: var(--text-dark);
   text-decoration: none;
 }
 .nav-links a:hover {
-  color: var(--text-light);
+  color: var(--brand-primary);
 }
 
 .main-content {
   flex-grow: 1;
-  /* Add this to make login-container's height work */
+  padding: var(--spacing-lg);
   display: flex;
   flex-direction: column;
 }
@@ -55,14 +56,14 @@
 .logout-btn {
   background: none;
   border: none;
-  color: var(--brand-secondary);
+  color: var(--text-dark);
   font: inherit;
   font-weight: 500;
   cursor: pointer;
   padding: 0;
 }
 .logout-btn:hover {
-  color: var(--text-light);
+  color: var(--brand-primary);
 }
 
 .nav-links span {

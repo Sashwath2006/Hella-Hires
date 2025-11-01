@@ -73,3 +73,35 @@ export interface Synthesis {
   depth_data: { category: string; max_depth: number }[];
   fidelity_data: any[];
 }
+
+export interface DAR {
+  meta: {
+    interview_id: string;
+    candidate_name: string;
+    timestamps: {
+      created: number;
+      interview_start: number;
+      round_start: number;
+    };
+    routing: {
+      current_round: string | null;
+      round_order: string[];
+      next_node_override: string | null;
+    };
+    ui: {
+      message_for_user: string | null;
+      paused_by_human: boolean;
+    };
+  };
+  resume_assessment: ResumeAssessment;
+  inputs: {
+    jd_text: string;
+    cv_text: string;
+  };
+  constraints: any;
+  categories: any;
+  interview_log: any[];
+  synthesis: Synthesis;
+  audit: any;
+  errors: string[];
+}
