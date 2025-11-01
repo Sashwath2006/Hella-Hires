@@ -1,0 +1,89 @@
+.ai-animation-container {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.ai-animation-orb {
+  width: 80px;
+  height: 80px;
+  background: radial-gradient(circle, #4285f4, #00aeff);
+  border-radius: 50%;
+  animation: pulsate 4s ease-in-out infinite, morph 8s ease-in-out infinite;
+  box-shadow: 0 0 20px #4285f4, 0 0 40px #00aeff;
+}
+
+.ai-animation-particle {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: radial-gradient(circle, #fbbc05, #ffeb3b);
+  border-radius: 50%;
+  animation: orbit 6s linear infinite, morph 6s ease-in-out infinite alternate;
+}
+
+.particle1 {
+  top: 10px;
+  left: 50%;
+  transform-origin: 0 90px;
+  animation-delay: 0s;
+}
+
+.particle2 {
+  top: 50%;
+  right: 10px;
+  transform-origin: -90px 0;
+  animation-delay: 1.5s;
+}
+
+.particle3 {
+  bottom: 10px;
+  left: 50%;
+  transform-origin: 0 -90px;
+  animation-delay: 3s;
+}
+
+.particle4 {
+  top: 50%;
+  left: 10px;
+  transform-origin: 90px 0;
+  animation-delay: 4.5s;
+}
+
+@keyframes pulsate {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.9;
+  }
+}
+
+@keyframes morph {
+  0%, 100% {
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  }
+  25% {
+    border-radius: 50% 50% 40% 60% / 50% 50% 50% 50%;
+  }
+  50% {
+    border-radius: 60% 40% 50% 50% / 50% 50% 60% 40%;
+  }
+  75% {
+    border-radius: 40% 60% 50% 50% / 50% 50% 40% 60%;
+  }
+}
+
+@keyframes orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
