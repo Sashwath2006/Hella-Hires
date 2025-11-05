@@ -17,7 +17,8 @@ from .certus_prompts import (
     MANAGER_Q_SYSTEM, SENIOR_Q_SYSTEM, EXPERT_Q_SYSTEM,
     build_question_user, EVAL_SYSTEM, build_eval_user,
     INTRO_SYSTEM, build_intro_user, FOLLOW_UP_SYSTEM, build_follow_up_user,
-    TRANSITION_SYSTEM, build_transition_user
+    TRANSITION_SYSTEM, build_transition_user,
+    ACKNOWLEDGEMENT_SYSTEM, build_acknowledgement_user
 )
 from .certus_guards import output_guard_check_llm
 from .certus_retriever import KBIndex
@@ -177,7 +178,21 @@ class Coordinator:
         return cites, ev_conf
 
     # --- Conversational Generators (with retry loops) ---
-    
+    def generate_acknowledgement(self, rationale: str, answer: str, round_key: str) -> str:
+        try:
+            system = ACKNOWLEDGEMENT_SYSTEM.get(round_key, ACKNOWLEDGEMENT_SYSTEM["manager"])
+            phrase = oai_chat(
+                self.client,
+                system,
+                build_acknowledgement_user(rationale, answer),
+                self.model,
+                temperature=0.1,
+                max_tokens=40
+            )
+            return phrase.strip().replace('"', '')
+        except Exception:
+            return "Okay."
+
     def generate_transition(self, rationale: str, round_key: str) -> str: 
         try:
             system = TRANSITION_SYSTEM.get(round_key, TRANSITION_SYSTEM["manager"]) 
@@ -191,7 +206,7 @@ class Coordinator:
             )
             return phrase.strip().replace('"', '')
         except Exception:
-            return "Okay, let's move on."
+            return "Let's move on."
 
     def generate_intro_question(self, dar: DAR3) -> Tuple[str, List[Dict[str, Any]]]:
         round_key = dar.meta["routing"]["current_round"]
@@ -263,9 +278,9 @@ class Coordinator:
             
             if safe:
                 if dar.interview_log:
-                    last_transition = dar.interview_log[-1].result.get("transition_phrase")
-                    if last_transition:
-                        q = f"{last_transition} {q[0].lower() if q else ''}{q[1:]}"
+                    last_acknowledgement = dar.interview_log[-1].result.get("acknowledgement")
+                    if last_acknowledgement:
+                        q = f"{last_acknowledgement} {q[0].lower() if q else ''}{q[1:]}"
                 
                 return q, ctx_snips, ev_conf
             
@@ -276,7 +291,7 @@ class Coordinator:
         return f"Let's discuss the topic of {subtopic}.", ctx_snips, ev_conf
 
     # --- Evaluation & Application ---
-    def evaluate_answer(self, dar: DAR3, question: str, answer: str, category: str, subtopic: str, history: list) -> Tuple[int, str, str, List[Dict[str, Any]], float, float, float]:
+    def evaluate_answer(self, dar: DAR3, question: str, answer: str, category: str, subtopic: str, history: list) -> Tuple[int, str, str, str, List[Dict[str, Any]], float, float, float]:
         round_key = dar.meta["routing"]["current_round"]
         rubric = RUBRICS.get(round_key, {"criteria": {}})
         ctx_snips, ev_conf = self._ground_context(dar, category, subtopic, mandatory=(round_key in ("senior","expert")))
@@ -288,10 +303,12 @@ class Coordinator:
             data = json.loads(raw)
             base_delta = int(data.get("confidence_delta", 0))
             rationale = str(data.get("rationale", "")).strip()
+            acknowledgement = str(data.get("acknowledgement", "")).strip()
         except Exception:
-            base_delta, rationale = 5, f"Eval parse failed. Raw: {raw[:200]}"
+            base_delta, rationale, acknowledgement = 5, f"Eval parse failed. Raw: {raw[:200]}", "Okay."
         
-        transition_phrase = self.generate_transition(rationale, round_key) 
+        transition_phrase = self.generate_transition(rationale, round_key)
+        acknowledgement_phrase = self.generate_acknowledgement(rationale, answer, round_key)
 
         # Confidence fusion
         model_conf_map = {18: 90, 10: 65, 5: 40, -8: 20}
@@ -305,9 +322,9 @@ class Coordinator:
             scaled = max(1, scaled)
         else:
             scaled = 0
-        return scaled, rationale, transition_phrase, ctx_snips, ev_conf, model_conf, fusion
+        return scaled, rationale, acknowledgement_phrase, transition_phrase, ctx_snips, ev_conf, model_conf, fusion
 
-    def apply_result(self, dar: DAR3, category: str, subtopic: str, delta: int, rationale: str, answer: str, answer_given: bool) -> Tuple[int, int, int, int, int]:
+    def apply_result(self, dar: DAR3, category: str, subtopic: str, delta: int, rationale: str, acknowledgement: str, answer: str, answer_given: bool) -> Tuple[int, int, int, int, int]:
         sub = dar.categories[category].subtopics[subtopic]
         sub.attempts += 1
         before_conf = sub.confidence
@@ -320,6 +337,9 @@ class Coordinator:
         sub.notes.append(rationale)
         sub.last_answer = answer if answer_given else None 
         
+        if dar.interview_log:
+            dar.interview_log[-1].result["acknowledgement"] = acknowledgement
+
         if not answer_given:
             sub.status = "Failed"
         elif sub.confidence >= dar.constraints["target_confidence"]:
@@ -391,13 +411,6 @@ class Coordinator:
         current_round = dar.meta["routing"]["current_round"]
         if not current_round:
             return "SYNTHESIS", None, None, []
-
-        # if self.maybe_advance_round(dar):
-        #     current_round = dar.meta["routing"]["current_round"]
-        #     if not current_round:
-        #         return "SYNTHESIS", None, None, []
-        #     q, ctx = self.generate_intro_question(dar)
-        #     return "INTRO", ("Intro", "Intro"), q, ctx
 
         if not dar.interview_log:
             q, ctx = self.generate_intro_question(dar)
