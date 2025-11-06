@@ -145,7 +145,7 @@ def build_question_user(
     if conversation_history:
         history_str = "\n\nCONVERSATION HISTORY (for context, do not repeat):\n"
         for item in conversation_history:
-            history_str += f"Q: {item['question']}\nA: {item['answer']}\n"
+            history_str += f"Q: {item['question']}\nA: {item['answer'] or '(not answered)'}\n"
 
     return (
         f"JD:\n{jd}\n\nCV:\n{cv}\n\n"
@@ -191,13 +191,13 @@ EVAL_SYSTEM = (
     "Respond ONLY as JSON: {\"confidence_delta\": <int in {18,10,5,-8}>, \"rationale\": \"string\", \"acknowledgement\": \"string\"}."
 )
 
-def build_eval_user(question: str, answer: str, category: str, subtopic: str, round_name: str, rubric: Dict[str, Any], ctx_snippets: List[Dict[str, Any]], conversation_history: List[Dict[str, str]]) -> str:
+def build_eval_user(question: str, answer: str, category: str, subtopic: str, round_name: str, rubric: Dict[str, Any], ctx_snippets: List[Dict[str, Any]], conversation_history: List[Any]) -> str:
     ctx = "\n".join([f"- [{i+1}] {s['snippet']} (Doc: {s['title']} §{s['section']})" for i, s in enumerate(ctx_snippets[:3])])
     history_str = ""
     if conversation_history:
         history_str = "\n\nCONVERSATION HISTORY (for context, do not repeat):\n"
         for item in conversation_history:
-            history_str += f"Q: {item['question']}\nA: {item['answer']}\n"
+            history_str += f"Q: {item.question}\nA: {item.user_answer or '(not answered)'}\n"
 
     return (
         "Rubric (JSON weights):\n" + json.dumps(rubric, ensure_ascii=False) + "\n\n"

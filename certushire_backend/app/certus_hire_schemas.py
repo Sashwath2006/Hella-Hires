@@ -29,6 +29,7 @@ class InterviewLogItem(BaseModel):
     subtopic: str
     question: str
     is_follow_up: bool = False
+    status: str = "Pending"
     question_vector: List[float] = Field(default_factory=list)
     user_answer: Optional[str] = None
     evidence: List[Dict[str, Any]] = Field(default_factory=list)  # RAG citations

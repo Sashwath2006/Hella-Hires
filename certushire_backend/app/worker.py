@@ -152,13 +152,13 @@ def process_answer_task(session_uuid: str, answer_text: str, category: str, subt
             if category == "Intro":
                 item.result["rationale"] = "Candidate introduction."
                 item.result["transition_phrase"] = "Thank you for that introduction."
-                coord.apply_result(dar, category, subtopic, 0, "Candidate introduction.", sanitized_final, True)
+                coord.apply_result(dar, category, subtopic, 0, "Candidate introduction.", "Thank you for that introduction.", sanitized_final, True) 
 
             elif not allowed:
                 item.result["rationale"] = "Answer blocked by safety filter."
                 item.result["transition_phrase"] = "I cannot accept that answer. Let's move on."
                 if category in dar.categories and subtopic in dar.categories[category].subtopics:
-                    coord.apply_result(dar, category, subtopic, -8, "Answer blocked by safety filter", "", False)
+                    coord.apply_result(dar, category, subtopic, -8, "Answer blocked by safety filter", "I cannot accept that answer. Let's move on.", "", False)
 
             else:
                 # This is the main evaluation logic
@@ -172,7 +172,7 @@ def process_answer_task(session_uuid: str, answer_text: str, category: str, subt
                 item.result["depth_before"] = current_depth
                 item.result["rubric_used"] = RUBRICS.get(current_round, {})
 
-                delta, rationale, transition, ev_snips, ev_conf, model_conf, fusion = coord.evaluate_answer(
+                delta, rationale, acknowledgement, transition, ev_snips, ev_conf, model_conf, fusion = coord.evaluate_answer(
                     dar, question_text, sanitized_final, category, subtopic, dar.interview_log
                 )
 
@@ -183,7 +183,7 @@ def process_answer_task(session_uuid: str, answer_text: str, category: str, subt
                 item.result["transition_phrase"] = transition
 
                 if category in dar.categories and subtopic in dar.categories[category].subtopics:
-                     before_c, dlt, after_c, before_d, after_d = coord.apply_result(dar, category, subtopic, delta, rationale, sanitized_final, answer_given)
+                     before_c, dlt, after_c, before_d, after_d = coord.apply_result(dar, category, subtopic, delta, rationale, acknowledgement, sanitized_final, answer_given)
                      item.result["confidence_delta"] = dlt
                      item.result["confidence_after"] = after_c
                      item.result["rationale"] = rationale

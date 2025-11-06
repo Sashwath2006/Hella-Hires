@@ -104,8 +104,12 @@ export function CandidatePortal() {
   
         if (status === "started") {
           fetchNextQuestion();
-        } else if (status === "processing" || status === "invited") {
+        } else if (status === "processing") {
           setTimeout(pollForStatus, 2000);
+        } else if (status === "invited") {
+          setStatus("WELCOME");
+        } else if (status === "completed") {
+          setStatus("COMPLETED");
         } else {
           setError("Failed to prepare the interview. Please contact support.");
           setStatus("ERROR");
@@ -212,7 +216,8 @@ export function CandidatePortal() {
   // --- Effects ---
   useEffect(() => {
     if (sessionId) {
-      setStatus("WELCOME");
+      setStatus("LOADING");
+      pollForStatus();
     }
   }, [sessionId]);
 
