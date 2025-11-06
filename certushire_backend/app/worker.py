@@ -95,7 +95,7 @@ def start_interview_task(session_uuid: str):
 
 
 @celery_app.task(name="process_answer_task")
-def process_answer_task(session_uuid: str, answer_text: str, category: str, subtopic: str, is_follow_up: bool, context: list, question: str):
+def process_answer_task(session_uuid: str, answer_text: str, q_id: str, category: str, subtopic: str, is_follow_up: bool, context: list, question: str):
     """
     Task to evaluate a candidate's answer.
     This is the core logic from your Streamlit 'submit' button.
@@ -109,35 +109,32 @@ def process_answer_task(session_uuid: str, answer_text: str, category: str, subt
             answer_given = bool(answer_text and answer_text.strip()) and allowed
             sanitized_final = sanitized if answer_given else "(no answer)"
 
-            # 2. Find the placeholder Log Item
-            item = None
-            for i in reversed(dar.interview_log):
-                if i.status == "Pending":
-                    item = i
-                    break
-            
+            # 2. Find the placeholder Log Item using q_id
+            item = next((i for i in dar.interview_log if i.q_id == q_id), None)
+
             if not item:
-                # This should not happen, but as a fallback, create a new item
+                # This is a more serious error now. It means the frontend sent a q_id
+                # that doesn't exist in the log.
+                log.error(f"FATAL: q_id {q_id} not found in interview log for session {session_uuid}.")
+                # Still, create a fallback item to avoid crashing the whole process
                 item = InterviewLogItem(
-                    q_id=str(uuid.uuid4())[:8],
+                    q_id=q_id, # Use the q_id from the request
                     agent=agent,
                     category=category,
                     subtopic=subtopic,
-                    question=question, 
+                    question=question,
                     is_follow_up=is_follow_up
                 )
                 dar.interview_log.append(item)
+                dar.errors.append(f"State Error: q_id {q_id} not found, created fallback item.")
 
             item.status = "Answered" # Mark as answered
-            item.result["input_guard_categories"] = categories 
+            item.result["input_guard_categories"] = categories
             item.result["input_guard_response"] = ", ".join(categories) if categories else "safe"
             item.user_answer = sanitized_final
 
-            # Find the actual question text from the log to pass to eval
-            # This is a bit of a hack; ideally the frontend would pass the q_id
-            question_text = "Unknown question"
-            if dar.interview_log:
-                question_text = dar.interview_log[-1].question
+            # The question text is now certain because we have the exact item
+            question_text = item.question
 
             # 3. Handle Safety Violations
             if not allowed and categories:
@@ -152,7 +149,12 @@ def process_answer_task(session_uuid: str, answer_text: str, category: str, subt
             if category == "Intro":
                 item.result["rationale"] = "Candidate introduction."
                 item.result["transition_phrase"] = "Thank you for that introduction."
-                coord.apply_result(dar, category, subtopic, 0, "Candidate introduction.", "Thank you for that introduction.", sanitized_final, True) 
+                # --- FIX: Manually handle the Intro state ---
+                # The intro question doesn't have a score, so we don't use apply_result.
+                # We just need to mark it as 'Covered' so we can move on.
+                if "General" in dar.categories and "Introduction" in dar.categories["General"].subtopics:
+                    dar.categories["General"].subtopics["Introduction"].status = "Covered"
+                # No need to call coord.apply_result, as it will fail.
 
             elif not allowed:
                 item.result["rationale"] = "Answer blocked by safety filter."
@@ -192,11 +194,23 @@ def process_answer_task(session_uuid: str, answer_text: str, category: str, subt
                      item.result["rationale"] = rationale
 
 
+            # --- FIX: Set status back to started ---
+            db_session.status = "started"
             db_session.dar_data = dar.model_dump()
             session.add(db_session)
             session.commit()
 
         except Exception as e:
             # Handle errors
-            print(f"Error in process_answer_task: {e}")
-            # You could also write this error to db_session.dar_data["errors"]
+            log.error(f"Error in process_answer_task for session {session_uuid}: {e}")
+            session.rollback() # <-- ROLLBACK
+            # Also reset status on error so user isn't stuck
+            with Session(engine) as error_session:
+                db_session = error_session.exec(
+                    select(InterviewSession).where(InterviewSession.session_uuid == session_uuid)
+                ).first()
+                if db_session:
+                    db_session.status = "started" # Reset status
+                    db_session.dar_data["errors"].append(f"Task Error: {e}")
+                    error_session.add(db_session)
+                    error_session.commit()

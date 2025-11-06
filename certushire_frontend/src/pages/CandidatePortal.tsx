@@ -16,6 +16,7 @@ interface Question {
   action: string;
   question: string;
   context: any[];
+  q_id: string; // <-- ADDED
   category: string;
   subtopic: string;
   round_display_name: string;
@@ -85,7 +86,7 @@ export function CandidatePortal() {
       try {
         const response = await apiClient.post<{status: string, message: string}> ( `/interviews/${sessionId}/start`);
         if(response.data.status) { // if the response contains status, it means the API returned the status
-          pollForStatus();
+          pollForBackendStatus();
         }
       } catch (err: any) {
         setError(`Failed to start interview: ${err.message}`);
@@ -93,25 +94,26 @@ export function CandidatePortal() {
       }
     };
   
-    const pollForStatus = async () => {
+    const pollForBackendStatus = async () => {
       if (!sessionId) return;
       try {
         const response = await apiClient.get<{status: string, candidate_name?: string}>(`/interviews/${sessionId}/status`);
-        const status = response.data.status;
+        const newStatus = response.data.status;
         if (response.data.candidate_name) {
           setCandidateName(response.data.candidate_name);
         }
   
-        if (status === "started") {
+        if (newStatus === "started") {
           fetchNextQuestion();
-        } else if (status === "processing") {
-          setTimeout(pollForStatus, 2000);
-        } else if (status === "invited") {
+        } else if (newStatus === "processing" || newStatus === "answer_processing") {
+          // Keep polling if the intake is processing OR an answer is processing
+          setTimeout(pollForBackendStatus, 2000);
+        } else if (newStatus === "invited") {
           setStatus("WELCOME");
-        } else if (status === "completed") {
+        } else if (newStatus === "completed") {
           setStatus("COMPLETED");
         } else {
-          setError("Failed to prepare the interview. Please contact support.");
+          setError("An unexpected error occurred. Please contact support.");
           setStatus("ERROR");
         }
       } catch (err: any) {
@@ -164,6 +166,7 @@ export function CandidatePortal() {
         `/interviews/${sessionId}/answer`,
         { 
           answer_text: answerText,
+          q_id: question.q_id, // <-- ADDED
           category: question.category, // We still send this internal data
           subtopic: question.subtopic, // We still send this
           is_follow_up: question.action === "FOLLOW_UP",
@@ -171,13 +174,8 @@ export function CandidatePortal() {
           context: question.context
         }
       );
-      // *** THE LOGIC FIX ***
-      // Do NOT fetch next question immediately.
-      // Wait 1.5s for the worker to *probably* finish
-      // This is a simple fix. A better one involves polling.
-      setTimeout(() => {
-         fetchNextQuestion();
-      }, 1500); // Wait 1.5s for worker
+      // --- FIX: Start polling for the answer to be processed ---
+      pollForBackendStatus();
 
     } catch (err: any) {
       setError(`Failed to submit answer: ${err.message}`);
@@ -217,7 +215,7 @@ export function CandidatePortal() {
   useEffect(() => {
     if (sessionId) {
       setStatus("LOADING");
-      pollForStatus();
+      pollForBackendStatus();
     }
   }, [sessionId]);
 

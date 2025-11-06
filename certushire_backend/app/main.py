@@ -55,6 +55,7 @@ class InterviewCreate(SQLModel):
 
 class AnswerCreate(SQLModel):
     answer_text: str
+    q_id: str # <-- ADDED
     category: str
     subtopic: str
     is_follow_up: bool
@@ -420,12 +421,20 @@ def get_next_question(
     dar = DAR3(**db_session.dar_data)
     coord = get_live_coordinator()
 
-    action, active_tuple, q_text, q_ctx = coord.get_next_step(dar)
-
-    # Save the mutated DAR state (get_next_step can still add intros, etc.)
-    db_session.dar_data = dar.model_dump()
-    session.add(db_session)
-    session.commit()
+    # --- FIX for race condition ---
+    # If the last question is still pending, don't generate a new one.
+    if dar.interview_log and dar.interview_log[-1].status == "Pending":
+        last_item = dar.interview_log[-1]
+        action = "DUPLICATE_QUESTION"
+        active_tuple = (last_item.category, last_item.subtopic)
+        q_text = last_item.question
+        q_ctx = last_item.evidence # Or however context is stored
+    else:
+        action, active_tuple, q_text, q_ctx = coord.get_next_step(dar)
+        # Save the mutated DAR state only when a new step is generated
+        db_session.dar_data = dar.model_dump()
+        session.add(db_session)
+        session.commit()
 
     if action == "SYNTHESIS":
         return {"action": "SYNTHESIS"}
@@ -441,10 +450,16 @@ def get_next_question(
     except ValueError:
         round_num = 1
 
+    # Find the q_id of the question that was just selected
+    q_id = ""
+    if dar.interview_log:
+        q_id = dar.interview_log[-1].q_id
+
     return {
         "action": action,
         "question": q_text,
         "context": q_ctx,
+        "q_id": q_id, # <-- ADDED
 
         # --- HIDE INTERNAL DATA ---
         "category": active_tuple[0], # Frontend will still use this for the /answer payload
@@ -518,13 +533,19 @@ def submit_answer(
     if not db_session:
         raise HTTPException(status_code=404, detail="Session not found")
         
-    if db_session.status != "started":
-        raise HTTPException(status_code=400, detail="Interview not started")
+    if db_session.status not in ["started", "answer_processing"]:
+        raise HTTPException(status_code=400, detail=f"Interview not in a state to accept answers. Status is {db_session.status}")
+
+    # --- FIX: Set status to answer_processing ---
+    db_session.status = "answer_processing"
+    session.add(db_session)
+    session.commit()
 
     # Dispatch the ASYNC task to process the answer
     process_answer_task.delay(
         session_uuid=session_uuid,
         answer_text=answer.answer_text,
+        q_id=answer.q_id, # <-- PASS Q_ID
         category=answer.category,
         subtopic=answer.subtopic,
         is_follow_up=answer.is_follow_up,
