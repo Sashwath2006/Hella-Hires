@@ -36,6 +36,7 @@ from .certus_config import DEFAULT_BASE_URL, DEFAULT_API_KEY, DEFAULT_MODEL, DEF
 from .asr_utils import transcribe_audio, ASRError
 from .tts_utils import get_tts_audio, TTSError
 from .certus_config import DEFAULT_TTS_URL, DEFAULT_ASR_URL
+from .certus_guards import SAFETY_TAXONOMY
 # --- Pydantic API Models (for request bodies) ---
 
 class CandidateLoginRequest(BaseModel):
@@ -75,27 +76,36 @@ class Token(BaseModel):
 
 # --- FastAPI App Lifecycle ---
 
+app_state = {}
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # On startup, create the DB tables
     print("Creating database and tables...")
     create_db_and_tables()
 
+    # --- NEW: Initialize Coordinator and KBIndex once ---
+    print("Initializing Coordinator and loading Knowledge Base...")
+    client = get_client(DEFAULT_BASE_URL, DEFAULT_API_KEY)
+    kb = KBIndex(client, DEFAULT_EMB)
+    kb.load_folder(KB_DIR)
+    app_state["coordinator"] = Coordinator(client, DEFAULT_MODEL, kb)
+    print(f"Knowledge Base loaded with {len(kb.docs)} documents.")
+    # --- END NEW ---
+
     # Create a default demo user if they don't exist
     with Session(engine) as session:
         demo_email = "recruiter@certus.com"
-        # Check by email, not ID
         default_user = session.exec(
             select(User).where(User.email == demo_email)
-        ).first() 
+        ).first()
 
         if not default_user:
             print("Creating demo recruiter user...")
-            # Create user *without* an ID, let the DB assign it
             demo_user = User(
-                email=demo_email, 
-                full_name="Demo Recruiter", 
-                hashed_password=get_password_hash("password123"), # Give it a real password
+                email=demo_email,
+                full_name="Demo Recruiter",
+                hashed_password=get_password_hash("password123"),
                 role="recruiter"
             )
             session.add(demo_user)
@@ -104,16 +114,14 @@ async def lifespan(app: FastAPI):
     yield
     # On shutdown (if needed)
     print("Shutting down...")
+    app_state.clear()
 
 app = FastAPI(title="CertusHire API", lifespan=lifespan)
 
 # --- Helper to get a live coordinator ---
 def get_live_coordinator() -> Coordinator:
-    client = get_client(DEFAULT_BASE_URL, DEFAULT_API_KEY)
-    kb = KBIndex(client, DEFAULT_EMB)
-    kb.load_folder(KB_DIR)
-    coord = Coordinator(client, DEFAULT_MODEL, kb)
-    return coord
+    """Gets the singleton Coordinator instance from the app state."""
+    return app_state["coordinator"]
 
 # --- API Endpoints ---
 # --- Auth Endpoints ---
@@ -407,6 +415,21 @@ def get_interview_status(
 
     return {"status": db_session.status, "candidate_name": db_session.candidate.full_name}
 
+def parse_safety_taxonomy(taxonomy: str) -> dict[str, str]:
+    """Parses the safety taxonomy string into a dictionary."""
+    category_map = {}
+    lines = taxonomy.strip().split('\n')
+    for line in lines:
+        line = line.strip()
+        if not line.startswith("S") or ":" not in line:
+            continue
+        parts = line.split(":", 1)
+        if len(parts) == 2:
+            category_map[parts[0].strip()] = parts[1].strip().rstrip('.')
+    return category_map
+
+SAFETY_CATEGORY_MAP = parse_safety_taxonomy(SAFETY_TAXONOMY)
+
 @app.get("/api/v1/interviews/{session_uuid}/next-question")
 def get_next_question(
     session_uuid: str, 
@@ -422,22 +445,18 @@ def get_next_question(
     coord = get_live_coordinator()
 
     # --- FIX for race condition ---
-    # If an answer is currently being processed and the last question is pending,
-    # return the same question to prevent a race condition. This lock should
-    # NOT engage if the user simply ended a round without answering.
     last_item_status = dar.interview_log[-1].status if dar.interview_log else 'N/A'
     
     atomic_lock_condition = db_session.status == "answer_processing" and dar.interview_log and dar.interview_log[-1].status == "Pending"
 
     if atomic_lock_condition:
         last_item = dar.interview_log[-1]
-        action = "DUPLICATE_QUESTION" # Frontend can optionally use this to show a message
+        action = "DUPLICATE_QUESTION"
         active_tuple = (last_item.category, last_item.subtopic)
         q_text = last_item.question
-        q_ctx = last_item.evidence # Or however context is stored
+        q_ctx = last_item.evidence
     else:
         action, active_tuple, q_text, q_ctx = coord.get_next_step(dar)
-        # Save the mutated DAR state only when a new step is generated
         db_session.dar_data = dar.model_dump()
         session.add(db_session)
         session.commit()
@@ -445,18 +464,26 @@ def get_next_question(
     if action == "SYNTHESIS":
         return {"action": "SYNTHESIS"}
 
-    # --- NEW LOGIC ---
-    # Get the round name
+    # --- NEW LOGIC for Safety Violation ---
+    safety_warning = None
+    if dar.interview_log and dar.interview_log[-1].status == "Answered":
+        last_item = dar.interview_log[-1]
+        violated_codes = last_item.result.get("input_guard_categories", [])
+        if violated_codes:
+            violations = [SAFETY_CATEGORY_MAP.get(code, "Unknown") for code in violated_codes]
+            safety_warning = {
+                "message": "Your previous answer was flagged for review.",
+                "categories": violations
+            }
+
     current_round_key = dar.meta.get("routing", {}).get("current_round", "manager")
     round_name = AGENT_NAME.get(current_round_key, "Interview")
 
-    # Find the round number
     try:
         round_num = dar.meta.get("routing", {}).get("round_order", []).index(current_round_key) + 1
     except ValueError:
         round_num = 1
 
-    # Find the q_id of the question that was just selected
     q_id = ""
     if dar.interview_log:
         q_id = dar.interview_log[-1].q_id
@@ -465,13 +492,9 @@ def get_next_question(
         "action": action,
         "question": q_text,
         "context": q_ctx,
-        "q_id": q_id, # <-- ADDED
-
-        # --- HIDE INTERNAL DATA ---
-        "category": active_tuple[0], # Frontend will still use this for the /answer payload
-        "subtopic": active_tuple[1], # Frontend will still use this
-
-        # --- ADD UI DATA ---
+        "q_id": q_id,
+        "category": active_tuple[0],
+        "subtopic": active_tuple[1],
         "round_display_name": f"Round {round_num}: {round_name}",
         "round_key": current_round_key,
         "total_time_mins": dar.constraints.get("total_max_time_mins", 60),
@@ -479,7 +502,8 @@ def get_next_question(
         "interview_start_time": dar.meta.get("timestamps", {}).get("interview_start", 0),
         "round_start_time": dar.meta.get("timestamps", {}).get("round_start", 0),
         "current_round_num": round_num,
-        "total_rounds": len(dar.meta.get("routing", {}).get("round_order", []))
+        "total_rounds": len(dar.meta.get("routing", {}).get("round_order", [])),
+        "safety_warning": safety_warning
     }
 
 @app.post("/api/v1/interviews/{session_uuid}/end-round", status_code=200)

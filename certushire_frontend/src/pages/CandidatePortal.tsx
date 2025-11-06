@@ -16,7 +16,7 @@ interface Question {
   action: string;
   question: string;
   context: any[];
-  q_id: string; // <-- ADDED
+  q_id: string;
   category: string;
   subtopic: string;
   round_display_name: string;
@@ -27,6 +27,10 @@ interface Question {
   round_start_time: number;
   current_round_num: number;
   total_rounds: number;
+  safety_warning: {
+    message: string;
+    categories: string[];
+  } | null;
 }
 
 // --- Component ---
@@ -40,6 +44,7 @@ export function CandidatePortal() {
     const [inputMode, setInputMode] = useState<"TYPE" | "SPEAK">("TYPE");
     const [candidateName, setCandidateName] = useState<string | null>(null);
     const [isTtsPlaying, setIsTtsPlaying] = useState(false);
+    const [safetyWarning, setSafetyWarning] = useState<{ message: string; categories: string[] } | null>(null);
   
     const [questionAudio, setQuestionAudio] = useState<string | null>(null);
     const audioRef = useRef<HTMLAudioElement>(null);
@@ -69,6 +74,11 @@ export function CandidatePortal() {
           setQuestion(null);
         } else {
           setQuestion(response.data);
+          if (response.data.safety_warning) {
+            setSafetyWarning(response.data.safety_warning);
+          } else {
+            setSafetyWarning(null);
+          }
           setAnswerText("");
           setStatus("QUESTION");
           fetchTTS(response.data.question);
@@ -253,6 +263,52 @@ export function CandidatePortal() {
     }
   }, [questionAudio]);
 
+  const INTAKE_STEPS = [
+  "Parsing your resume...",
+  "Analyzing key skills and experience...",
+  "Aligning your profile with the job description...",
+  "Customizing interview questions...",
+  "Finalizing interview structure...",
+];
+
+const IntakeProgress = () => {
+  const [currentStep, setCurrentStep] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentStep(prevStep => {
+        if (prevStep < INTAKE_STEPS.length) {
+          return prevStep + 1;
+        }
+        return prevStep;
+      });
+    }, 3000); // Adjust timing as needed
+
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="intake-progress-container">
+      <h2 className="intake-title">Preparing Your Interview</h2>
+      <ul className="intake-steps-list">
+        {INTAKE_STEPS.map((step, index) => {
+          const isCompleted = index < currentStep;
+          const isInProgress = index === currentStep;
+
+          return (
+            <li key={index} className={`intake-step ${isCompleted ? 'completed' : ''}`}>
+              <div className="step-icon">
+                {isCompleted ? '✓' : isInProgress ? <div className="spinner"></div> : ''}
+              </div>
+              <span>{step}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+};
+
   // --- Render Functions ---
   const renderContent = () => {
     if (status === "ERROR") {
@@ -267,11 +323,14 @@ export function CandidatePortal() {
       );
     }
 
-    if (status === "LOADING" || status === "PROCESSING" || status === "PROCESSING_INTAKE") {
+    if (status === "LOADING" || status === "PROCESSING") {
       let message = "Loading...";
       if (status === "PROCESSING") message = "Processing answer...";
-      if (status === "PROCESSING_INTAKE") message = "Preparing your interview, please wait...";
       return <div className="loader">{message}</div>;
+    }
+
+    if (status === "PROCESSING_INTAKE") {
+      return <IntakeProgress />;
     }
 
     if (status === "WELCOME") {
@@ -317,6 +376,17 @@ export function CandidatePortal() {
               durationMins={question.round_time_mins}
             />
           </div>
+
+          {safetyWarning && (
+            <div className="safety-warning">
+              <p><strong>{safetyWarning.message}</strong></p>
+              <ul>
+                {safetyWarning.categories.map((category, index) => (
+                  <li key={index}>{category}</li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div className="question-text">
             <p>{question.question}</p>.

@@ -177,3 +177,90 @@
 .btn-danger:hover {
   background-color: #c82333;
 }
+
+.safety-warning {
+  background-color: #fffbe6;
+  border: 1px solid #ffe58f;
+  border-radius: 4px;
+  padding: 15px;
+  margin-bottom: 20px;
+}
+
+.safety-warning p {
+  margin: 0;
+  font-weight: bold;
+  color: #faad14;
+}
+
+.safety-warning ul {
+  margin-top: 10px;
+  padding-left: 20px;
+  margin-bottom: 0;
+}
+
+.safety-warning li {
+  color: #d46b08;
+}
+
+/* --- Intake Progress Indicator --- */
+.intake-progress-container {
+  background-color: #1e1e1e;
+  padding: 40px;
+  border-radius: 8px;
+  width: 100%;
+  max-width: 600px;
+  text-align: center;
+  color: #e0e0e0;
+}
+
+.intake-title {
+  font-size: 24px;
+  margin-bottom: 30px;
+  color: #ffffff;
+}
+
+.intake-steps-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+}
+
+.intake-step {
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+  font-size: 16px;
+  color: #888;
+  transition: color 0.5s ease-in-out;
+}
+
+.intake-step.completed {
+  color: #e0e0e0; /* Brighter color for completed steps */
+}
+
+.step-icon {
+  width: 24px;
+  height: 24px;
+  margin-right: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: #4caf50;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #555;
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
