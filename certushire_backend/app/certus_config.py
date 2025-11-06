@@ -8,6 +8,15 @@ DEFAULT_BASE_URL = os.environ.get("LLM_BASE_URL", "http://host.docker.internal:8
 DEFAULT_MODEL    = os.environ.get("LLM_MODEL", "local")
 DEFAULT_API_KEY  = os.environ.get("LLM_API_KEY", "not-needed")
 
+# ==============================
+# ---------- GUARDRAILS --------
+# ==============================
+# NEW: Configuration for the separate safety guardrail model running on Ollama
+GUARD_BASE_URL = os.environ.get("GUARD_LLM_BASE_URL", "http://host.docker.internal:11434/v1")
+GUARD_MODEL    = os.environ.get("GUARD_LLM_MODEL", "hf.co/mradermacher/Llama-3.1-Nemotron-Safety-Guard-8B-v3-GGUF:Q4_K_M")
+GUARD_API_KEY  = os.environ.get("GUARD_LLM_API_KEY", "ollama")
+
+
 DEFAULT_EMB      = os.environ.get("EMB_MODEL", "text-embedding-3-small")  # used if server supports embeddings
 
 # ==============================

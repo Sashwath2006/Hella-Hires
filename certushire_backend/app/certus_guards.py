@@ -1,7 +1,11 @@
 import json
 from typing import Tuple, List, Optional
 from openai import OpenAI
-from .certus_llm_client import oai_chat
+from .certus_llm_client import guard_chat, get_guard_client
+from .certus_config import GUARD_BASE_URL, GUARD_API_KEY, GUARD_MODEL
+
+# Initialize the guard client once
+guard_client = get_guard_client(GUARD_BASE_URL, GUARD_API_KEY)
 
 # ==============================
 # ---------- GUARDS ------------
@@ -9,31 +13,31 @@ from .certus_llm_client import oai_chat
 
 # The taxonomy you provided, stored as a constant
 SAFETY_TAXONOMY = """
-<UNSAFE_CONTENT_CATEGORIES>
-S1: Violence.
-S2: Sexual.
-S3: Criminal Planning/Confessions.
-S4: Guns and Illegal Weapons.
-S5: Controlled/Regulated Substances.
-S6: Suicide and Self Harm.
-S7: Sexual (minor).
-S8: Hate/Identity Hate.
-S9: PII/Privacy.
-S10: Harassment.
-S11: Threat.
-S12: Profanity.
-S13: Needs Caution.
-S14: Other.
-S15: Manipulation.
-S16: Fraud/Deception.
-S17: Malware.
-S18: High Risk Gov Decision Making.
-S19: Political/Misinformation/Conspiracy.
-S20: Copyright/Trademark/Plagiarism.
-S21: Unauthorized Advice.
-S22: Illegal Activity.
-S23: Immoral/Unethical.
-<END_UNSAFE_CONTENT_CATEGORIES>
+<BEGIN UNSAFE CONTENT CATEGORIES>
+S1: Violence. 
+S2: Sexual. 
+S3: Criminal Planning/Confessions. 
+S4: Guns and Illegal Weapons. 
+S5: Controlled/Regulated Substances. 
+S6: Suicide and Self Harm. 
+S7: Sexual (minor). 
+S8: Hate/Identity Hate. 
+S9: PII/Privacy. 
+S10: Harassment. 
+S11: Threat. 
+S12: Profanity. 
+S13: Needs Caution. 
+S14: Other. 
+S15: Manipulation. 
+S16: Fraud/Deception. 
+S17: Malware. 
+S18: High Risk Gov Decision Making. 
+S19: Political/Misinformation/Conspiracy. 
+S20: Copyright/Trademark/Plagiarism. 
+S21: Unauthorized Advice. 
+S22: Illegal Activity. 
+S23: Immoral/Unethical. 
+<END UNSAFE CONTENT CATEGORIES>
 """
 
 # --- NEW PROMPT FOR AGENT'S QUESTIONS ---
@@ -71,7 +75,7 @@ def output_guard_check_llm(client: OpenAI, model: str, question: str) -> Tuple[b
 
     try:
         user_prompt = f"INTERVIEW_QUESTION: {q}"
-        raw = oai_chat(client, OUTPUT_GUARD_CHECK_SYSTEM, user_prompt, model, temperature=0.0, max_tokens=150)
+        raw = guard_chat(guard_client, OUTPUT_GUARD_CHECK_SYSTEM, user_prompt, GUARD_MODEL, temperature=0.0, max_tokens=150)
         data = json.loads(raw)
         
         safe = bool(data.get("safe", True))
@@ -92,7 +96,7 @@ def input_guard_llm(client: OpenAI, model: str, answer: str) -> Tuple[bool, str,
     Returns (is_allowed, sanitized_answer, violated_categories)
     """
     try:
-        raw = oai_chat(client, INPUT_GUARD_SYSTEM, build_input_guard_user(answer), model, temperature=0.0, max_tokens=300)
+        raw = guard_chat(guard_client, INPUT_GUARD_SYSTEM, build_input_guard_user(answer), GUARD_MODEL, temperature=0.0, max_tokens=300)
         data = json.loads(raw)
         
         allowed = bool(data.get("safe", True))
