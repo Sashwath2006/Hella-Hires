@@ -202,65 +202,80 @@
   color: #d46b08;
 }
 
-/* --- Intake Progress Indicator --- */
+/* --- Intake Progress Indicator (updated to match .interview-card) --- */
 .intake-progress-container {
-  background-color: #1e1e1e;
-  padding: 40px;
-  border-radius: 8px;
+  /* mirror .interview-card container visuals */
   width: 100%;
-  max-width: 600px;
-  text-align: center;
-  color: #e0e0e0;
+  max-width: 800px;
+  background-color: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: var(--border-radius);
+  padding: 2.5rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,.08);
+  /* layout */
+  color: var(--text-dark);
+  box-sizing: border-box;
 }
 
 .intake-title {
-  font-size: 24px;
-  margin-bottom: 30px;
-  color: #ffffff;
+  margin: 0 0 1.5rem 0;
+  text-align: center;
+  font-size: 1.5rem;         /* aligns with .interview-card h2 scale */
+  color: var(--text-dark);
 }
 
 .intake-steps-list {
   list-style: none;
   padding: 0;
   margin: 0;
-  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;              /* similar rhythm to .interview-card gap */
 }
 
 .intake-step {
   display: flex;
   align-items: center;
-  margin-bottom: 15px;
-  font-size: 16px;
-  color: #888;
-  transition: color 0.5s ease-in-out;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background-color: #f8f9fa; /* matches neutral used across the UI */
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  font-size: 1rem;
+  color: var(--text-dark);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
 
 .intake-step.completed {
-  color: #e0e0e0; /* Brighter color for completed steps */
+  background-color: #f6ffed; /* subtle “done” cue */
+  border-color: #c3e6cb;
 }
 
 .step-icon {
-  width: 24px;
-  height: 24px;
-  margin-right: 15px;
-  display: flex;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #dee2e6;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
-  color: #4caf50;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--brand-primary);  /* aligns with active button accent */
+  background-color: #fff;
 }
 
 .spinner {
   width: 16px;
   height: 16px;
-  border: 2px solid #555;
-  border-top-color: #fff;
+  border: 2px solid #ced4da;
+  border-top-color: var(--brand-primary);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
 
+/* keep the spin keyframes as-is */
 @keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+  to { transform: rotate(360deg); }
 }
