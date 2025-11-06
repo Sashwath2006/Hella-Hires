@@ -183,14 +183,28 @@ export function CandidatePortal() {
     }
   };
 
-  // --- NEW: End Round Handler ---
   const handleEndRound = async () => {
+    if (!sessionId) return;
     setStatus("PROCESSING");
+    setError(null);
+    setQuestionAudio(null);
+    clearBlobUrl();
+
     try {
-      await apiClient.post(`/interviews/${sessionId}/end-round`);
-      // After ending, just fetch the next step.
-      // The backend will either send SYNTHESIS or the next round's intro.
-      fetchNextQuestion();
+      // The /end-round endpoint now directly returns the next question or a synthesis action
+      const response = await apiClient.post<Question>(
+        `/interviews/${sessionId}/end-round`
+      );
+
+      if (response.data.action === "SYNTHESIS") {
+        setStatus("COMPLETED");
+        setQuestion(null);
+      } else {
+        setQuestion(response.data);
+        setAnswerText("");
+        setStatus("QUESTION");
+        fetchTTS(response.data.question);
+      }
     } catch (err: any) {
        setError(`Failed to end round: ${err.message}`);
        setStatus("ERROR");

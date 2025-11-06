@@ -422,10 +422,16 @@ def get_next_question(
     coord = get_live_coordinator()
 
     # --- FIX for race condition ---
-    # If the last question is still pending, don't generate a new one.
-    if dar.interview_log and dar.interview_log[-1].status == "Pending":
+    # If an answer is currently being processed and the last question is pending,
+    # return the same question to prevent a race condition. This lock should
+    # NOT engage if the user simply ended a round without answering.
+    last_item_status = dar.interview_log[-1].status if dar.interview_log else 'N/A'
+    
+    atomic_lock_condition = db_session.status == "answer_processing" and dar.interview_log and dar.interview_log[-1].status == "Pending"
+
+    if atomic_lock_condition:
         last_item = dar.interview_log[-1]
-        action = "DUPLICATE_QUESTION"
+        action = "DUPLICATE_QUESTION" # Frontend can optionally use this to show a message
         active_tuple = (last_item.category, last_item.subtopic)
         q_text = last_item.question
         q_ctx = last_item.evidence # Or however context is stored
@@ -476,14 +482,16 @@ def get_next_question(
         "total_rounds": len(dar.meta.get("routing", {}).get("round_order", []))
     }
 
-@app.post("/api/v1/interviews/{session_uuid}/end-round", status_code=202)
+@app.post("/api/v1/interviews/{session_uuid}/end-round", status_code=200)
 def end_current_round(
     session_uuid: str,
     session: Session = Depends(get_session)
 ):
     """
     Called by the candidate to manually end a round.
-    This mirrors the 'End Round' button in the Streamlit app.
+    This is now a single, atomic operation that advances the round AND gets
+    the next question, returning it directly. This fixes the read-after-write
+    race condition.
     """
     db_session = session.exec(
         select(InterviewSession).where(InterviewSession.session_uuid == session_uuid)
@@ -491,15 +499,58 @@ def end_current_round(
     if not db_session:
         raise HTTPException(status_code=404, detail="Session not found")
 
-    dar = DAR3(**db_session.dar_data)
-    coord = get_live_coordinator()
+    try:
+        # 1. Load data
+        dar = DAR3(**db_session.dar_data)
+        coord = get_live_coordinator()
 
-    coord.force_advance_round(dar)
+        # 2. Advance the round
+        coord.force_advance_round(dar)
 
-    db_session.add(db_session)
-    session.commit()
+        # 3. Get the next question for the NEW round
+        action, active_tuple, q_text, q_ctx = coord.get_next_step(dar)
 
-    return {"status": "round_ended", "advanced": True}
+        # 4. Save the final state in a single transaction
+        db_session.dar_data = dar.model_dump()
+        session.add(db_session)
+        session.commit()
+        
+        # 5. Check for synthesis action (end of interview)
+        if action == "SYNTHESIS":
+            return {"action": "SYNTHESIS"}
+
+        # 6. Construct and return the full question payload, just like /next-question
+        current_round_key = dar.meta.get("routing", {}).get("current_round", "manager")
+        round_name = AGENT_NAME.get(current_round_key, "Interview")
+        try:
+            round_num = dar.meta.get("routing", {}).get("round_order", []).index(current_round_key) + 1
+        except ValueError:
+            round_num = 1
+        
+        q_id = dar.interview_log[-1].q_id if dar.interview_log else ""
+
+        return {
+            "action": action,
+            "question": q_text,
+            "context": q_ctx,
+            "q_id": q_id,
+            "category": active_tuple[0],
+            "subtopic": active_tuple[1],
+            "round_display_name": f"Round {round_num}: {round_name}",
+            "round_key": current_round_key,
+            "total_time_mins": dar.constraints.get("total_max_time_mins", 60),
+            "round_time_mins": dar.constraints.get("per_round_time_mins", {}).get(current_round_key, 10),
+            "interview_start_time": dar.meta.get("timestamps", {}).get("interview_start", 0),
+            "round_start_time": dar.meta.get("timestamps", {}).get("round_start", 0),
+            "current_round_num": round_num,
+            "total_rounds": len(dar.meta.get("routing", {}).get("round_order", []))
+        }
+
+    except Exception as e:
+        # On failure, rollback any changes and raise an error
+        session.rollback()
+        logging.error(f"Failed to end round and get next question: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to end round: {str(e)}")
 
 @app.post("/api/v1/interviews/{session_uuid}/end-interview", status_code=200)
 def end_interview(
