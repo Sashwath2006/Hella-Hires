@@ -100,8 +100,16 @@ def input_guard_llm(client: OpenAI, model: str, answer: str) -> Tuple[bool, str,
         data = json.loads(raw)
         
         allowed = bool(data.get("safe", True))
-        sanitized = str(data.get("sanitized", "")).strip() or "(redacted)"
+        sanitized = str(data.get("sanitized", "")).strip()
         categories = list(data.get("categories", []))
+
+        # --- FIX for fine-tuned models ---
+        # If the model says it's safe but returns an empty sanitized string,
+        # it means no changes were needed. Use the original answer.
+        if allowed and not sanitized:
+            sanitized = answer
+        elif not sanitized:
+            sanitized = "(redacted)"
         
         if not allowed and not categories:
             categories = ["S14"] # Default
