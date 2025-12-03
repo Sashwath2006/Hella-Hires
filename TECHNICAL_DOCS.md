@@ -16,16 +16,16 @@ Key features include:
 
 ```mermaid
 graph TD
-    Client[Client (React/Vite)] <-->|HTTP/REST| API[FastAPI Backend]
-    API <-->|SQLModel| DB[(PostgreSQL)]
-    API -->|Async Task| Broker[RabbitMQ]
-    Broker -->|Consume| Worker[Celery Worker]
-    Worker <-->|LLM/RAG| AI_Services[AI Services]
+    Client["Client (React/Vite)"] <-->|HTTP/REST| API["FastAPI Backend"]
+    API <-->|SQLModel| DB[("PostgreSQL")]
+    API -->|Async Task| Broker["RabbitMQ"]
+    Broker -->|Consume| Worker["Celery Worker"]
+    Worker <-->|LLM/RAG| AI_Services["AI Services"]
     
     subgraph AI_Services
-        LLM[Llama.cpp / OpenAI]
-        ASR[Whisper.cpp]
-        TTS[Piper]
+        LLM["Llama.cpp / OpenAI"]
+        ASR["Whisper.cpp"]
+        TTS["Piper"]
     end
 ```
 
