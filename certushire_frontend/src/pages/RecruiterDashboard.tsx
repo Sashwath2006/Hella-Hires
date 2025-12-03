@@ -1,10 +1,10 @@
 // file: certushire_frontend/src/pages/RecruiterDashboard.tsx
 
 import { useState, useEffect } from 'react';
-import { apiClient } from '../api';    
+import { apiClient } from '../api';
 import type { Requisition, RequisitionCreate } from '../types';
 import { Link } from 'react-router-dom';
-import './RecruiterDashboard.css'; // We'll create this file
+import './RecruiterDashboard.css';
 
 export function RecruiterDashboard() {
   const [requisitions, setRequisitions] = useState<Requisition[]>([]);
@@ -30,7 +30,7 @@ export function RecruiterDashboard() {
     setError(null);
     try {
       // Our Vite proxy will forward this to the backend
-      const response = await apiClient.get<Requisition[]>('/requisitions');    
+      const response = await apiClient.get<Requisition[]>('/requisitions');
       setRequisitions(response.data);
     } catch (err: any) {
       setError(`Failed to fetch requisitions: ${err.message}`);
@@ -77,14 +77,14 @@ export function RecruiterDashboard() {
       alert("JD is required.");
       return;
     }
-    
+
     const newReq: RequisitionCreate = {
       title: newReqTitle,
       jd_text: jdText,
     };
 
     try {
-      await apiClient.post<Requisition>('/requisitions', newReq);                                                                                         
+      await apiClient.post<Requisition>('/requisitions', newReq);
       // Success! Reset form, close modal, and refresh list
       setNewReqTitle("");
       setNewReqJd("");
@@ -101,27 +101,68 @@ export function RecruiterDashboard() {
   return (
     <div className="dashboard-container">
       <header className="dashboard-header">
-        <h2>Recruiter Dashboard</h2>
+        <div>
+          <h2>Recruiter Dashboard</h2>
+          <p style={{ color: 'var(--neutral-600)', marginTop: '0.5rem' }}>Manage your requisitions and candidates</p>
+        </div>
         <button onClick={() => setShowModal(true)} className="create-btn">
           + Create Requisition
         </button>
       </header>
 
+      {/* Stats Section */}
+      <div className="stats-grid">
+        <div className="stat-card">
+          <div className="stat-value">{requisitions.length}</div>
+          <div className="stat-label">Active Requisitions</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">{requisitions.reduce((acc, req) => acc + (req.status === 'OPEN' ? 1 : 0), 0)}</div>
+          <div className="stat-label">Open Positions</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">0</div>
+          <div className="stat-label">Pending Reviews</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">0</div>
+          <div className="stat-label">Interviews Today</div>
+        </div>
+      </div>
+
+      <div className="req-list-header">
+        <h3>Recent Requisitions</h3>
+      </div>
+
       {loading && <p>Loading requisitions...</p>}
       {error && <p className="error-message">{error}</p>}
-      
+
       {!loading && !error && (
-        <div className="req-list">
+        <div className="req-grid">
           {requisitions.length === 0 ? (
-            <p>No requisitions found. Create one to get started!</p>
+            <div className="empty-state">
+              <p>No requisitions found. Create one to get started!</p>
+            </div>
           ) : (
             requisitions.map((req) => (
               <div key={req.id} className="req-card">
                 <h3>{req.title}</h3>
-                <p><strong>Status:</strong> {req.status}</p>
-                <p><strong>ATS ID:</strong> {req.ats_id || 'N/A'}</p>
+                <div className="req-details">
+                  <div className="req-detail-row">
+                    <span className="req-detail-label">Status</span>
+                    <span className={`status-badge ${req.status === 'OPEN' ? 'active' : ''}`}>{req.status}</span>
+                  </div>
+                  <div className="req-detail-row">
+                    <span className="req-detail-label">ATS ID</span>
+                    <span>{req.ats_id || 'N/A'}</span>
+                  </div>
+                  <div className="req-detail-row">
+                    <span className="req-detail-label">Candidates</span>
+                    <span>0</span>
+                  </div>
+                </div>
                 <Link to={`/recruiter/requisition/${req.id}`} className="view-candidates-link">
-                  View Candidates
+                  View Details
                 </Link>
               </div>
             ))

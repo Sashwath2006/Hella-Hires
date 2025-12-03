@@ -5,7 +5,7 @@ import { apiClient } from '../api';
 import type { AxiosError } from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
-import './LoginPage.css'; // We'll create this
+import './LoginPage.css';
 
 export function LoginPage() {
   const [email, setEmail] = useState('');
@@ -36,12 +36,12 @@ export function LoginPage() {
         params,
         { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
       );
-      
+
       const { access_token, user } = response.data;
       login(access_token, user); // Save token and user to context
-      
+
       navigate(from, { replace: true }); // Send user to their intended page
-    
+
     } catch (err) {
       const axiosError = err as AxiosError;
       if (axiosError.response?.status === 401) {
@@ -57,6 +57,8 @@ export function LoginPage() {
     <div className="login-container">
       <form className="login-form" onSubmit={handleSubmit}>
         <h2>CertusHire Login</h2>
+        <p className="login-subtitle">Welcome back, please sign in to continue</p>
+
         <div className="form-group">
           <label htmlFor="email">Email</label>
           <input
@@ -65,8 +67,10 @@ export function LoginPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
+            placeholder="name@airbus.com"
           />
         </div>
+
         <div className="form-group">
           <label htmlFor="password">Password</label>
           <input
@@ -75,9 +79,12 @@ export function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
+            placeholder="Enter your password"
           />
         </div>
+
         {error && <p className="error-message">{error}</p>}
+
         <button type="submit" className="login-btn" disabled={loading}>
           {loading ? 'Logging in...' : 'Login'}
         </button>

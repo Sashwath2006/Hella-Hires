@@ -2,37 +2,85 @@
 
 /* 1. Define all our design tokens (colors, spacing) */
 :root {
-  --font-main: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  
-  /* Colors */
-  --bg-darkest: #121212;
-  --bg-dark: #1e1e1e;
-  --bg-light: #f9f9f9;
-  --bg-dark-card: #2a2a2a;
-  --border-color: #333;
+  /* Typography */
+  --font-main: 'Inter', 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  --font-heading: 'Inter', 'Roboto', system-ui, sans-serif;
 
-  --text-light: #ffffff;
-  --text-dark: #212529;
-  --text-dim: #adb5bd;
-  
-  --brand-primary: #007bff;
-  --brand-primary-hover: #0056b3;
-  --brand-secondary: #6c757d;
-  
-  --color-success: #28a745;
-  --color-warning: #ffc107;
-  --color-error: #dc3545;
+  /* Airbus Brand Colors */
+  --brand-primary: #00205B;
+  /* Airbus Deep Blue */
+  --brand-primary-hover: #001A4D;
+  /* Darker shade for hover */
+  --brand-secondary: #005587;
+  /* Airbus Light Blue */
+  --brand-accent: #44D62C;
+  /* Vivid Green for success/highlights */
+
+  /* Neutrals */
+  --neutral-50: #F8F9FA;
+  --neutral-100: #F0F4F8;
+  /* Light blue-grey tint - Main BG */
+  --neutral-200: #DDE2E6;
+  /* Borders */
+  --neutral-300: #CED4DA;
+  --neutral-400: #ADB5BD;
+  --neutral-500: #8D99AE;
+  /* Secondary Text */
+  --neutral-600: #6C757D;
+  --neutral-700: #495057;
+  --neutral-800: #343A40;
+  --neutral-900: #212529;
+  /* Body Text */
+
+  /* Semantic Colors */
+  --color-success: #44D62C;
+  --color-warning: #FFC107;
+  --color-error: #E60000;
+  /* Airbus Red */
+  --color-info: #005587;
+
+  /* Backgrounds */
+  --bg-body: var(--neutral-100);
+  --bg-surface: #FFFFFF;
+  --bg-sidebar: #FFFFFF;
+  --bg-dark-card: #00205B;
+
+  /* Text */
+  --text-primary: var(--brand-primary);
+  --text-body: var(--neutral-900);
+  --text-secondary: var(--neutral-600);
+  --text-light: #FFFFFF;
+
+  /* Shadows & Effects */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-card: 0 2px 8px rgba(0, 32, 91, 0.08);
+
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.5);
+  --glass-backdrop: blur(12px);
 
   /* Sizing */
+  --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;
   --spacing-md: 1rem;
   --spacing-lg: 1.5rem;
   --spacing-xl: 2rem;
-  --border-radius: 6px;
+  --spacing-2xl: 3rem;
+
+  --border-radius-sm: 4px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+  --border-radius-xl: 16px;
+
+  --header-height: 72px;
 }
 
 /* 2. Apply a CSS Reset for consistency */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -42,67 +90,231 @@
 body {
   margin: 0;
   font-family: var(--font-main);
-  background-color: var(--bg-light);
-  color: var(--text-dark);
+  background-color: var(--bg-body);
+  color: var(--text-body);
   line-height: 1.6;
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  color: var(--text-primary);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: var(--spacing-md);
+}
+
+h1 {
+  font-size: 2.5rem;
+}
+
+h2 {
+  font-size: 2rem;
+}
+
+h3 {
+  font-size: 1.5rem;
+}
+
+h4 {
+  font-size: 1.25rem;
+}
+
+a {
+  color: var(--brand-secondary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--brand-primary);
 }
 
 /* 4. Standardize all buttons */
 button,
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--font-main);
-  border-radius: var(--border-radius);
+  border-radius: var(--border-radius-md);
   border: 1px solid transparent;
   padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
+  font-size: 0.95rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  gap: 0.5rem;
 }
 
 .btn-primary {
   background-color: var(--brand-primary);
   color: var(--text-light);
+  box-shadow: 0 2px 4px rgba(0, 32, 91, 0.2);
 }
 
 .btn-primary:hover {
   background-color: var(--brand-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px rgba(0, 32, 91, 0.25);
 }
 
 .btn-secondary {
-  background-color: var(--brand-secondary);
-  color: var(--text-light);
+  background-color: white;
+  border: 1px solid var(--neutral-300);
+  color: var(--text-body);
 }
 
 .btn-secondary:hover {
-  background-color: #5a6268;
+  background-color: var(--neutral-50);
+  border-color: var(--neutral-400);
+  color: var(--brand-primary);
+}
+
+.btn-accent {
+  background-color: var(--brand-accent);
+  color: var(--brand-primary);
+}
+
+.btn-accent:hover {
+  filter: brightness(1.05);
 }
 
 button:disabled {
-  background-color: var(--bg-dark);
-  border-color: var(--border-color);
-  color: var(--text-dim);
+  background-color: var(--neutral-200);
+  border-color: transparent;
+  color: var(--neutral-500);
   cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 /* 5. Standardize forms */
+label {
+  display: block;
+  margin-bottom: var(--spacing-xs);
+  font-weight: 500;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
 input,
-textarea {
+textarea,
+select {
   width: 100%;
-  padding: 0.75rem;
+  padding: 0.75rem 1rem;
   background-color: #fff;
-  border: 1px solid #ced4da;
-  border-radius: var(--border-radius);
-  color: var(--text-dark);
+  border: 1px solid var(--neutral-300);
+  border-radius: var(--border-radius-md);
+  color: var(--text-body);
   font-size: 1rem;
-  box-sizing: border-box;
-  transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+  font-family: var(--font-main);
+  transition: all 0.2s ease;
 }
 
 input:focus,
-textarea:focus {
+textarea:focus,
+select:focus {
   outline: none;
-  border-color: var(--brand-primary);
-  box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+  border-color: var(--brand-secondary);
+  box-shadow: 0 0 0 3px rgba(0, 85, 135, 0.15);
+}
+
+input::placeholder {
+  color: var(--neutral-400);
+}
+
+/* 6. Card Utilities */
+.card {
+  background: var(--bg-surface);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--spacing-lg);
+  border: 1px solid rgba(0, 0, 0, 0.02);
+}
+
+.card-header {
+  margin-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--neutral-100);
+  padding-bottom: var(--spacing-sm);
+}
+
+/* 7. Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.6s ease-out forwards;
+}
+
+/* 8. Layout Utilities */
+.container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-md);
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.mt-1 {
+  margin-top: var(--spacing-sm);
+}
+
+.mt-2 {
+  margin-top: var(--spacing-md);
+}
+
+.mt-4 {
+  margin-top: var(--spacing-xl);
+}
+
+.mb-2 {
+  margin-bottom: var(--spacing-md);
+}
+
+.mb-4 {
+  margin-bottom: var(--spacing-xl);
 }

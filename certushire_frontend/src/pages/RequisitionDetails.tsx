@@ -116,7 +116,7 @@ export function RequisitionDetails() {
         candidate_name: inviteName,
         cv_text: cvText,
       });
-      
+
       // Success! Close modal, clear form, and refresh the list
       setShowModal(false);
       setInviteName("");
@@ -125,7 +125,7 @@ export function RequisitionDetails() {
       setCvFile(null);
       setCvInputMethod("text");
       fetchRequisitionDetails(); // Re-fetch to show the new candidate
-    
+
     } catch (err: any) {
       const axiosError = err as AxiosError;
       if (axiosError.response?.data) {
@@ -147,7 +147,7 @@ export function RequisitionDetails() {
         <div>
           <Link to="/recruiter" className="back-link">&larr; Back to Dashboard</Link>
           <h2>{requisition.title}</h2>
-          <span className={`status-badge status-${requisition.status}`}>
+          <span className={`status-badge status-${requisition.status.toLowerCase()}`}>
             {requisition.status}
           </span>
         </div>
@@ -155,6 +155,30 @@ export function RequisitionDetails() {
           + Invite Candidate
         </button>
       </header>
+
+      {/* Stats Section */}
+      <div className="stats-grid">
+        <div className="stat-card">
+          <div className="stat-value">{(requisition.interview_sessions || []).length}</div>
+          <div className="stat-label">Total Candidates</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">
+            {(requisition.interview_sessions || []).filter(s => s.status === 'completed').length}
+          </div>
+          <div className="stat-label">Completed Interviews</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">
+            {((requisition.interview_sessions || [])
+              .filter(s => s.dar_data?.resume_assessment?.suitability_index)
+              .reduce((acc, s) => acc + (s.dar_data?.resume_assessment?.suitability_index || 0), 0) /
+              ((requisition.interview_sessions || []).filter(s => s.dar_data?.resume_assessment?.suitability_index).length || 1)
+            ).toFixed(1)}
+          </div>
+          <div className="stat-label">Avg Suitability Score</div>
+        </div>
+      </div>
 
       {/* --- Candidate List --- */}
       <div className="pipeline-container">
@@ -193,7 +217,7 @@ export function RequisitionDetails() {
                     <strong className="access-code">{session.access_code}</strong>
                   </td>
                   <td className="actions-cell">
-                    <button 
+                    <button
                       className="btn-table"
                       onClick={() => {
                         const inviteText = `Hello,\n\nHere is your link and access code for the interview:\n\nLink: http://localhost:5173/candidate-login\nAccess Code: ${session.access_code}\n\nBest regards,\nCertusHire`;
@@ -260,9 +284,9 @@ export function RequisitionDetails() {
                   />
                 )}
               </div>
-              
+
               {inviteError && <p className="error-message">{inviteError}</p>}
-              
+
               <div className="form-actions">
                 <button type="button" onClick={() => setShowModal(false)} className="btn-secondary">
                   Cancel

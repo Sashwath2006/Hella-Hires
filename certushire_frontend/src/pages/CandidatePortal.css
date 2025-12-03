@@ -3,164 +3,212 @@
 .candidate-portal-container {
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  padding: 4rem 2rem;
-  min-height: 80vh;
+  align-items: center;
+  min-height: calc(100vh - var(--header-height));
+  padding: var(--spacing-xl);
+  background-color: var(--bg-body);
 }
 
 .loader {
   font-size: 1.5rem;
   font-weight: 500;
-  color: var(--text-dim);
+  color: var(--brand-primary);
+  text-align: center;
 }
 
+/* Card Styles */
 .interview-card {
   width: 100%;
-  max-width: 800px;
-  background-color: #fff;
-  border: 1px solid #dee2e6;
-  border-radius: var(--border-radius);
-  padding: 2.5rem;
+  max-width: 900px;
+  background: white;
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--border-radius-xl);
+  padding: var(--spacing-2xl);
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  box-shadow: 0 4px 12px rgba(0,0,0,.08);
+  gap: var(--spacing-lg);
+  box-shadow: var(--shadow-card);
+  position: relative;
+  z-index: 1;
+  animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .interview-card h2 {
   margin-top: 0;
   text-align: center;
-  color: var(--text-dark);
+  color: var(--brand-primary);
+  font-size: 2rem;
 }
 
-.question-header {
+/* Header Section */
+.interview-header {
   display: flex;
   justify-content: space-between;
-  font-size: 0.9rem;
-  color: var(--text-dim);
-  border-bottom: 1px solid #dee2e6;
-  padding-bottom: 1rem;
+  align-items: center;
+  border-bottom: 1px solid var(--neutral-200);
+  padding-bottom: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
 }
 
-.question-text {
+.round-name {
   font-size: 1.25rem;
-  line-height: 1.6;
-  min-height: 100px;
+  font-weight: 700;
+  color: var(--brand-primary);
 }
 
+.interview-progress {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--neutral-600);
+  background: var(--neutral-100);
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+}
+
+.timer-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--neutral-700);
+  background: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  border: 1px solid var(--neutral-200);
+  box-shadow: var(--shadow-sm);
+}
+
+.timer-label {
+  font-size: 0.8rem;
+  color: var(--neutral-500);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.timer-time {
+  color: var(--brand-primary);
+  font-size: 1rem;
+}
+
+/* Question Area */
+.question-text {
+  font-size: 1.5rem;
+  line-height: 1.5;
+  color: var(--neutral-900);
+  font-weight: 500;
+  min-height: 80px;
+  padding: var(--spacing-md);
+  border-left: 4px solid var(--brand-secondary);
+  background: var(--neutral-50);
+  border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+}
+
+/* Answer Mode Toggle */
 .answer-mode-toggle {
   display: flex;
   justify-content: center;
-  gap: 1rem;
+  gap: var(--spacing-md);
+  margin: var(--spacing-md) 0;
 }
 
 .answer-mode-toggle button {
-  padding: 0.5rem 1rem;
+  padding: 0.75rem 1.5rem;
   font-size: 1rem;
-  background-color: #f8f9fa;
-  border: 1px solid #dee2e6;
-  color: var(--text-dark);
-  border-radius: 4px;
+  background-color: white;
+  border: 1px solid var(--neutral-300);
+  color: var(--neutral-600);
+  border-radius: var(--border-radius-md);
   cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 600;
+}
+
+.answer-mode-toggle button:hover {
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
 }
 
 .answer-mode-toggle button.active {
   background-color: var(--brand-primary);
   border-color: var(--brand-primary);
-  color: #fff;
+  color: white;
+  box-shadow: var(--shadow-md);
 }
 
+/* Text Area */
 .answer-textarea {
   width: 100%;
-  padding: 0.75rem;
-  background-color: #fff;
-  border: 1px solid #ced4da;
-  border-radius: 4px;
-  color: var(--text-dark);
-  font-size: 1rem;
+  padding: var(--spacing-lg);
+  background-color: white;
+  border: 2px solid var(--neutral-200);
+  border-radius: var(--border-radius-lg);
+  color: var(--neutral-900);
+  font-size: 1.1rem;
+  font-family: var(--font-main);
   box-sizing: border-box;
   resize: vertical;
+  transition: border-color 0.2s ease;
 }
 
+.answer-textarea:focus {
+  outline: none;
+  border-color: var(--brand-secondary);
+  box-shadow: 0 0 0 4px rgba(0, 85, 135, 0.1);
+}
+
+/* Speak Controls */
 .speak-controls {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  padding: 1rem;
-  background-color: #f8f9fa;
-  border-radius: 4px;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xl);
+  background-color: var(--neutral-50);
+  border-radius: var(--border-radius-lg);
+  border: 1px dashed var(--neutral-300);
+}
+
+.speak-controls p {
+  margin: 0;
+  color: var(--neutral-700);
 }
 
 .speak-controls button {
-  padding: 0.5rem 1rem;
+  min-width: 160px;
 }
 
-.speak-controls audio {
-  width: 100%;
-}
-
-.submit-answer-btn {
-  composes: btn btn-primary from "../index.css";
-}
-
+/* Audio Elements */
 .question-audio {
   width: 100%;
+  height: 40px;
+  border-radius: 20px;
 }
 
 .audio-playback {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--spacing-md);
   width: 100%;
+  background: white;
+  padding: var(--spacing-sm);
+  border-radius: var(--border-radius-md);
+  border: 1px solid var(--neutral-200);
 }
 
 .audio-playback audio {
   flex-grow: 1;
+  height: 32px;
 }
 
-.transcribe-btn {
-  composes: btn btn-success from "../index.css";
-}
-
-.start-interview-btn {
-  composes: btn btn-primary from "../index.css";
-  padding: 0.75rem 1.5rem;
-  font-size: 1.1rem;
-}
-
-.interview-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #dee2e6;
-  padding-bottom: var(--spacing-md);
-  margin-bottom: var(--spacing-md);
-}
-
-.round-name {
-  font-size: 1.25rem;
-  font-weight: 600;
-}
-
-.timer-container {
-  font-size: 0.9rem;
-  color: var(--text-dim);
-}
-.timer-time {
-  font-size: 1.1rem;
-  font-weight: 500;
-  color: var(--text-dark);
-  margin-left: 0.5rem;
-}
-
+/* Action Bar */
 .action-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-top: var(--spacing-lg);
-  border-top: 1px solid #dee2e6;
   padding-top: var(--spacing-lg);
+  border-top: 1px solid var(--neutral-200);
 }
 
 .main-actions {
@@ -168,60 +216,68 @@
   gap: var(--spacing-md);
 }
 
+/* Buttons - Specific overrides or additional styles */
+.submit-answer-btn {
+  padding: 0.75rem 2rem;
+  font-size: 1.1rem;
+}
+
+.start-interview-btn {
+  width: 100%;
+  padding: 1rem;
+  font-size: 1.2rem;
+  margin-top: var(--spacing-lg);
+}
+
+.transcribe-btn {
+  font-size: 0.9rem;
+}
+
 .btn-danger {
-  composes: btn;
-  background-color: var(--color-error);
-  color: #fff;
+  background-color: white;
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
 }
 
 .btn-danger:hover {
-  background-color: #c82333;
+  background-color: var(--color-error);
+  color: white;
 }
 
+/* Safety Warning */
 .safety-warning {
-  background-color: #fffbe6;
-  border: 1px solid #ffe58f;
-  border-radius: 4px;
-  padding: 15px;
-  margin-bottom: 20px;
+  background-color: #FFF3E0;
+  border-left: 4px solid #FF9800;
+  padding: var(--spacing-md);
+  border-radius: var(--border-radius-sm);
 }
 
 .safety-warning p {
-  margin: 0;
-  font-weight: bold;
-  color: #faad14;
+  color: #E65100;
+  margin-bottom: 0.5rem;
 }
 
 .safety-warning ul {
-  margin-top: 10px;
-  padding-left: 20px;
-  margin-bottom: 0;
+  margin: 0;
+  padding-left: 1.5rem;
+  color: #BF360C;
 }
 
-.safety-warning li {
-  color: #d46b08;
-}
-
-/* --- Intake Progress Indicator (updated to match .interview-card) --- */
+/* Intake Progress */
 .intake-progress-container {
-  /* mirror .interview-card container visuals */
   width: 100%;
-  max-width: 800px;
-  background-color: #fff;
-  border: 1px solid #dee2e6;
-  border-radius: var(--border-radius);
-  padding: 2.5rem;
-  box-shadow: 0 4px 12px rgba(0,0,0,.08);
-  /* layout */
-  color: var(--text-dark);
-  box-sizing: border-box;
+  max-width: 600px;
+  background: white;
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--border-radius-xl);
+  padding: var(--spacing-2xl);
+  box-shadow: var(--shadow-card);
 }
 
 .intake-title {
-  margin: 0 0 1.5rem 0;
   text-align: center;
-  font-size: 1.5rem;         /* aligns with .interview-card h2 scale */
-  color: var(--text-dark);
+  color: var(--brand-primary);
+  margin-bottom: var(--spacing-xl);
 }
 
 .intake-steps-list {
@@ -230,52 +286,47 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;              /* similar rhythm to .interview-card gap */
+  gap: var(--spacing-md);
 }
 
 .intake-step {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  background-color: #f8f9fa; /* matches neutral used across the UI */
-  border: 1px solid #dee2e6;
-  border-radius: 6px;
-  font-size: 1rem;
-  color: var(--text-dark);
-  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background-color: white;
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--border-radius-md);
+  color: var(--neutral-500);
+  transition: all 0.3s ease;
 }
 
 .intake-step.completed {
-  background-color: #f6ffed; /* subtle “done” cue */
-  border-color: #c3e6cb;
+  background-color: #F0F9FF;
+  border-color: var(--brand-secondary);
+  color: var(--brand-primary);
+  font-weight: 500;
 }
 
 .step-icon {
-  flex: 0 0 28px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid #dee2e6;
-  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
-  line-height: 1;
-  color: var(--brand-primary);  /* aligns with active button accent */
-  background-color: #fff;
 }
 
 .spinner {
-  width: 16px;
-  height: 16px;
-  border: 2px solid #ced4da;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--neutral-300);
   border-top-color: var(--brand-primary);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
 
-/* keep the spin keyframes as-is */
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }

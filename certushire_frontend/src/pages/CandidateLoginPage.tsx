@@ -21,16 +21,16 @@ export function CandidateLoginPage() {
     try {
       const response = await apiClient.post(
         '/candidate-login',
-        { 
-          email: email, 
-          access_code: accessCode 
+        {
+          email: email,
+          access_code: accessCode
         }
       );
-      
+
       const { session_uuid } = response.data;
       // Success! Redirect to the specific interview
       navigate(`/candidate/${session_uuid}`);
-    
+
     } catch (err) {
       const axiosError = err as AxiosError;
       if (axiosError.response?.status === 401) {
@@ -46,9 +46,10 @@ export function CandidateLoginPage() {
     <div className="login-container">
       <form className="login-form" onSubmit={handleSubmit}>
         <h2>Candidate Portal</h2>
-        <p style={{textAlign: 'center', color: 'var(--text-dim)', marginTop: '-1rem', marginBottom: '2rem'}}>
-          Please enter your email and the access code provided by your recruiter.
+        <p className="candidate-intro">
+          Please enter your email and the access code provided by your recruiter to begin your interview session.
         </p>
+
         <div className="form-group">
           <label htmlFor="email">Email</label>
           <input
@@ -57,8 +58,10 @@ export function CandidateLoginPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
+            placeholder="candidate@example.com"
           />
         </div>
+
         <div className="form-group">
           <label htmlFor="code">Access Code</label>
           <input
@@ -70,7 +73,9 @@ export function CandidateLoginPage() {
             required
           />
         </div>
+
         {error && <p className="error-message">{error}</p>}
+
         <button type="submit" className="login-btn" disabled={loading}>
           {loading ? 'Verifying...' : 'Start Interview'}
         </button>

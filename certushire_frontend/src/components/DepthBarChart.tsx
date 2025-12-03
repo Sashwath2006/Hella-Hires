@@ -40,14 +40,14 @@ export function DepthBarChart({ data }: Props) {
       <BarChart layout="vertical" data={data} margin={{ left: 30, right: 30 }}>
         <CartesianGrid strokeDasharray="3 3" />
         <XAxis type="number" domain={[0, 3]} ticks={[1, 2, 3]} tickFormatter={(d) => `L${d}`} />
-        <YAxis 
-          dataKey="category" 
-          type="category" 
-          width={100} 
-          tickFormatter={formatYAxis} 
+        <YAxis
+          dataKey="category"
+          type="category"
+          width={100}
+          tickFormatter={formatYAxis}
         />
         <Tooltip content={<CustomTooltip />} />
-        <Bar dataKey="max_depth" fill="#82ca9d" />
+        <Bar dataKey="max_depth" fill="#44D62C" />
       </BarChart>
     </ResponsiveContainer>
   );

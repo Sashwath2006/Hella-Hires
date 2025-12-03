@@ -64,8 +64,9 @@ class ResumeAssessment(BaseModel):
 class Synthesis(BaseModel):
     # 1. Top-Line KPIs
     final_score: Optional[float] = None
-    summary: Optional[str] = None
+    summary: Optional[str] = None # This will store the HTML summary string
     safety_summary: Optional[str] = None
+    cited_summary: Optional[Dict[str, Any]] = None # This will store the full JSON object for the citable summary
 
     # 2. Resume Assessment (copied for dashboard)
     resume_assessment: Optional[ResumeAssessment] = None

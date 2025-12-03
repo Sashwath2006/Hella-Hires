@@ -1,72 +1,157 @@
+/* file: certushire_frontend/src/App.css */
+
 #root {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  background-color: var(--bg-body);
 }
 
+/* Navigation Bar */
 .main-nav {
-  padding: 0 var(--spacing-lg);
-  background-color: #fff;
-  border-bottom: 1px solid #dee2e6;
-  box-shadow: 0 2px 4px rgba(0,0,0,.08);
+  background-color: var(--brand-primary);
+  color: white;
+  height: var(--header-height);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(10px);
+}
+
+.main-nav.transparent-nav {
+  background-color: transparent;
+  box-shadow: none;
+  position: absolute;
+  width: 100%;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .nav-content {
+  max-width: 1440px;
+  margin: 0 auto;
+  height: 100%;
+  padding: 0 var(--spacing-xl);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
-  height: 60px;
 }
 
+/* Brand / Logo Area */
 .nav-brand-link {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
   text-decoration: none;
-  color: inherit;
+  color: white;
+  transition: opacity 0.2s ease;
 }
+
+.nav-brand-link:hover {
+  opacity: 0.9;
+}
+
 .nav-brand-link h3 {
   margin: 0;
   font-size: 1.5rem;
-  color: var(--brand-primary);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(to right, #fff, #e0e0e0);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
+/* Navigation Links */
 .nav-links {
   display: flex;
-  gap: var(--spacing-lg);
   align-items: center;
+  gap: var(--spacing-xl);
 }
 
 .nav-links a {
+  color: rgba(255, 255, 255, 0.8);
   font-weight: 500;
-  color: var(--text-dark);
-  text-decoration: none;
-}
-.nav-links a:hover {
-  color: var(--brand-primary);
+  font-size: 0.95rem;
+  padding: 0.5rem 0;
+  position: relative;
 }
 
-.main-content {
-  flex-grow: 1;
-  padding: var(--spacing-lg);
-  display: flex;
-  flex-direction: column;
+.nav-links a:hover,
+.nav-links a.active {
+  color: white;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background-color: var(--brand-accent);
+  transition: width 0.3s ease;
+}
+
+.nav-links a:hover::after {
+  width: 100%;
+}
+
+/* User Profile Area */
+.user-welcome {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.7);
+  margin-right: var(--spacing-md);
+  padding-right: var(--spacing-md);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .logout-btn {
-  background: none;
-  border: none;
-  color: var(--text-dark);
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
-  padding: 0;
-}
-.logout-btn:hover {
-  color: var(--brand-primary);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  border-radius: var(--border-radius-md);
+  transition: all 0.2s ease;
 }
 
-.nav-links span {
-  color: var(--text-dim);
-  font-size: 0.9rem;
+.logout-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+/* Main Content Area */
+.main-content {
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--spacing-2xl) var(--spacing-xl);
+  animation: fadeIn 0.5s ease-out;
+}
+
+.main-content.full-screen {
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .nav-content {
+    padding: 0 var(--spacing-md);
+  }
+
+  .nav-links {
+    gap: var(--spacing-md);
+  }
+
+  .user-welcome {
+    display: none;
+  }
+
+  .main-content {
+    padding: var(--spacing-lg) var(--spacing-md);
+  }
 }

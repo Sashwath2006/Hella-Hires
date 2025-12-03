@@ -1,0 +1,108 @@
+/* file: certushire_frontend/src/pages/CandidateLogin.css */
+
+.candidate-login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    width: 100%;
+    background-color: var(--bg-body);
+    padding: var(--spacing-lg);
+}
+
+.candidate-login-form {
+    width: 100%;
+    max-width: 420px;
+    padding: 3rem;
+    background: white;
+    border: 1px solid var(--neutral-200);
+    border-radius: var(--border-radius-xl);
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    z-index: 1;
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.candidate-login-form h2 {
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+    color: var(--brand-primary);
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
+}
+
+.candidate-intro {
+    text-align: center;
+    color: var(--neutral-600);
+    margin-bottom: 2rem;
+    line-height: 1.5;
+    font-size: 0.95rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--neutral-700);
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    background: white;
+    border: 1px solid var(--neutral-300);
+    border-radius: var(--border-radius-md);
+    font-size: 1rem;
+    transition: all 0.2s ease;
+}
+
+.form-group input:focus {
+    border-color: var(--brand-secondary);
+    box-shadow: 0 0 0 4px rgba(0, 85, 135, 0.1);
+    transform: translateY(-1px);
+}
+
+.error-message {
+    color: var(--color-error);
+    background-color: rgba(230, 0, 0, 0.05);
+    padding: 0.75rem;
+    border-radius: var(--border-radius-md);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    border: 1px solid rgba(230, 0, 0, 0.1);
+}
+
+.login-btn {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-top: 1rem;
+    background-color: var(--brand-primary);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(0, 32, 91, 0.2);
+}
+
+.login-btn:hover {
+    background-color: var(--brand-primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 32, 91, 0.3);
+}
+
+.login-btn:disabled {
+    background-color: var(--neutral-400);
+    transform: none;
+    box-shadow: none;
+    cursor: not-allowed;
+}

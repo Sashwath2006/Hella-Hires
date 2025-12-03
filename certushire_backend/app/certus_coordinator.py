@@ -18,7 +18,8 @@ from .certus_prompts import (
     build_question_user, EVAL_SYSTEM, build_eval_user,
     INTRO_SYSTEM, build_intro_user, FOLLOW_UP_SYSTEM, build_follow_up_user,
     TRANSITION_SYSTEM, build_transition_user,
-    ACKNOWLEDGEMENT_SYSTEM, build_acknowledgement_user
+    ACKNOWLEDGEMENT_SYSTEM, build_acknowledgement_user,
+    SYNTHESIS_SYSTEM, build_synthesis_user # <-- NEW
 )
 from .certus_guards import output_guard_check_llm
 from .certus_retriever import KBIndex
@@ -502,18 +503,45 @@ class Coordinator:
         if scores:
             interview_score = round(sum(scores.values()) / len(scores), 2)
         
+        # --- NEW: Citable Summary Generation ---
         try:
-            summary = oai_chat(
-                self.client,
-                "You summarize interview outcomes briefly.",
-                f"Category scores: {json.dumps(scores)}. Write a 3-sentence strengths/risks summary.",
-                self.model,
-                temperature=0.3,
-                max_tokens=180,
+            # Build the user prompt with all the necessary data
+            synthesis_user_prompt = build_synthesis_user(
+                scores=scores,
+                resume_assessment=dar.resume_assessment.dict(),
+                interview_log=[item.dict() for item in dar.interview_log]
             )
-        except Exception:
-            summary = "Summary unavailable."
-        
+            
+            # Call the LLM to get the structured JSON summary
+            raw_summary_json = oai_chat(
+                self.client,
+                SYNTHESIS_SYSTEM,
+                synthesis_user_prompt,
+                self.model,
+                temperature=0.2,
+                max_tokens=1024,
+            )
+            
+            # Parse the JSON and store it
+            cited_summary_data = json.loads(raw_summary_json)
+            dar.synthesis.cited_summary = cited_summary_data
+            summary = cited_summary_data.get("summary_html", "Summary could not be generated.")
+
+        except Exception as e:
+            # Fallback to the old, simple summary generation on any error
+            dar.errors.append(f"Citable summary generation failed: {e}. Falling back to simple summary.")
+            try:
+                summary = oai_chat(
+                    self.client,
+                    "You summarize interview outcomes briefly.",
+                    f"Category scores: {json.dumps(scores)}. Write a 3-sentence strengths/risks summary.",
+                    self.model,
+                    temperature=0.3,
+                    max_tokens=180,
+                )
+            except Exception:
+                summary = "Summary unavailable."
+
         # Safety summary
         violations = dar.audit.get("safety_violations", [])
         violation_summary = ""

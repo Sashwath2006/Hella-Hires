@@ -6,6 +6,60 @@ from .certus_config import DEPTH_LABEL
 # ---------- PROMPTS -----------
 # ==============================
 
+# --- Synthesis Prompt ---
+SYNTHESIS_SYSTEM = """
+You are a reporting analyst. Your task is to generate a concise, data-driven summary of a candidate's interview performance.
+
+You MUST respond with a single, valid JSON object and nothing else.
+
+The summary should be a 3-4 sentence narrative covering strengths and risks. For each claim in the summary, you MUST provide the specific evidence that supports it.
+
+### Output JSON Format
+{
+  "summary_html": "A string containing the summary. Use <span id='cite_1'>...</span>, <span id='cite_2'>...</span> etc. to wrap the specific text phrases that correspond to each citation object.",
+  "citations": [
+    {
+      "citation_id": "A unique ID matching the span id in the summary_html, e.g., 'cite_1'",
+      "claim_text": "A brief, neutral description of the claim, e.g., 'Strong performance in System Design'",
+      "evidence": [
+        { 
+          "type": "category" | "subtopic" | "interview_log" | "resume_pillar",
+          "id": "The name or q_id of the evidence, e.g., 'System Design' or 'q_abc123'"
+        }
+      ]
+    }
+  ]
+}
+"""
+
+def build_synthesis_user(scores: Dict, resume_assessment: Dict, interview_log: List[Dict]) -> str:
+    log_summary = []
+    for item in interview_log:
+        if item.get('category') == 'Intro': continue
+        log_summary.append({
+            "q_id": item.get('q_id'),
+            "category": item.get('category'),
+            "subtopic": item.get('subtopic'),
+            "question": item.get('question'),
+            "rationale": item.get('result', {}).get('rationale')
+        })
+
+    return (
+        f"""Here is the data for the candidate evaluation. Generate the citable summary JSON.
+
+### 1. Category Scores (%)
+{json.dumps(scores, indent=2)}
+
+### 2. Resume Assessment
+{json.dumps(resume_assessment, indent=2)}
+
+### 3. Key Interview Moments (for context)
+{json.dumps(log_summary[-10:], indent=2)}
+
+Respond with ONLY the JSON object."""
+    )
+
+
 # --- Simple, Original Architect Prompt (Resilient) ---
 ARCHITECT_SYSTEM = (
     "You are an HR 'Evaluation Architect'. Based ONLY on JD and CV, derive interview categories and granular subtopics.\n"

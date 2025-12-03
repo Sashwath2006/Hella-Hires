@@ -22,12 +22,12 @@ export function SkillRadarChart({ data }: Props) {
         <PolarAngleAxis dataKey="category" />
         {/* We hide the radius axis numbers for a cleaner look */}
         {/* <PolarRadiusAxis angle={30} domain={[0, 100]} /> */}
-        <Radar 
-          name="Interview Score" 
-          dataKey="score" 
-          stroke="#00aaff" 
-          fill="#00aaff" 
-          fillOpacity={0.6} 
+        <Radar
+          name="Interview Score"
+          dataKey="score"
+          stroke="#005587"
+          fill="#005587"
+          fillOpacity={0.5}
         />
         <Legend />
       </RadarChart>
