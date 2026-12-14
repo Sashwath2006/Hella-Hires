@@ -8,14 +8,14 @@ from .security import (
     decode_access_token, oauth2_scheme, TokenData,
     ACCESS_TOKEN_EXPIRE_MINUTES
 )
-from .certus_models import User  # Make sure User is imported
+from .hellahire_models import User  # Make sure User is imported
 from datetime import timedelta
 import io
 import os
 from typing import Optional
 from sqlmodel import Session, select, SQLModel
 from sqlalchemy.orm import selectinload
-from .certus_hire_schemas import RequisitionDetails
+from .hellahire_schemas import RequisitionDetails
 from contextlib import asynccontextmanager
 import uuid
 import logging
@@ -24,19 +24,19 @@ logging.basicConfig(level=logging.INFO)
 
 # Import your new models and DB setup
 from .db import get_session, create_db_and_tables, engine
-from .certus_models import Requisition, Candidate, InterviewSession, User
-from .certus_hire_schemas import DAR3 # Your Pydantic model
+from .hellahire_models import Requisition, Candidate, InterviewSession, User
+from .hellahire_schemas import DAR3 # Your Pydantic model
 from .worker import start_interview_task, process_answer_task
 
 # Import your coordinator (for synchronous tasks)
-from .certus_coordinator import Coordinator
-from .certus_llm_client import get_client
-from .certus_retriever import KBIndex
-from .certus_config import DEFAULT_BASE_URL, DEFAULT_API_KEY, DEFAULT_MODEL, DEFAULT_EMB, KB_DIR, AGENT_NAME
+from .hellahire_coordinator import Coordinator
+from .hellahire_llm_client import get_client
+from .hellahire_retriever import KBIndex
+from .hellahire_config import DEFAULT_BASE_URL, DEFAULT_API_KEY, DEFAULT_MODEL, DEFAULT_EMB, KB_DIR, AGENT_NAME
 from .asr_utils import transcribe_audio, ASRError
 from .tts_utils import get_tts_audio, TTSError
-from .certus_config import DEFAULT_TTS_URL, DEFAULT_ASR_URL
-from .certus_guards import SAFETY_TAXONOMY
+from .hellahire_config import DEFAULT_TTS_URL, DEFAULT_ASR_URL
+from .hellahire_guards import SAFETY_TAXONOMY
 # --- Pydantic API Models (for request bodies) ---
 
 class CandidateLoginRequest(BaseModel):
@@ -95,7 +95,7 @@ async def lifespan(app: FastAPI):
 
     # Create a default demo user if they don't exist
     with Session(engine) as session:
-        demo_email = "recruiter@certus.com"
+        demo_email = "recruiter@hellahire.com"
         default_user = session.exec(
             select(User).where(User.email == demo_email)
         ).first()
@@ -116,7 +116,7 @@ async def lifespan(app: FastAPI):
     print("Shutting down...")
     app_state.clear()
 
-app = FastAPI(title="CertusHire API", lifespan=lifespan)
+app = FastAPI(title="HellaHire API", lifespan=lifespan)
 
 # --- Helper to get a live coordinator ---
 def get_live_coordinator() -> Coordinator:
@@ -228,7 +228,7 @@ def get_current_user(
 
 @app.get("/api/v1/")
 def get_root():
-    return {"message": "Welcome to CertusHire API"}
+    return {"message": "Welcome to HellaHire API"}
 
 # --- Requisition Endpoints ---
 

@@ -1,8 +1,8 @@
 
 import pytest
 from sqlmodel import Session, SQLModel, create_engine
-from certushire_backend.app.db import get_session
-from certushire_backend.app.certus_models import User, Requisition
+from hellahire_backend.app.db import get_session
+from hellahire_backend.app.hellahire_models import User, Requisition
 
 # Use an in-memory SQLite database for testing
 DATABASE_URL = "sqlite:///:memory:"

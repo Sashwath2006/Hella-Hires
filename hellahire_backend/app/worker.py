@@ -3,22 +3,22 @@ import uuid
 from celery import Celery
 from sqlmodel import Session, select
 from .db import engine
-from .certus_models import InterviewSession, Candidate, Requisition
-from .certus_hire_schemas import DAR3
+from .hellahire_models import InterviewSession, Candidate, Requisition
+from .hellahire_schemas import DAR3
 import uuid
 import logging
 # Import your coordinator and its dependencies
-from .certus_coordinator import Coordinator
-from .certus_hire_schemas import InterviewLogItem
-from .certus_config import AGENT_NAME, RUBRICS
-from .certus_guards import input_guard_llm
-from .certus_llm_client import get_client
-from .certus_retriever import KBIndex
-from .certus_config import DEFAULT_BASE_URL, DEFAULT_API_KEY, DEFAULT_MODEL, DEFAULT_EMB, KB_DIR
+from .hellahire_coordinator import Coordinator
+from .hellahire_schemas import InterviewLogItem
+from .hellahire_config import AGENT_NAME, RUBRICS
+from .hellahire_guards import input_guard_llm
+from .hellahire_llm_client import get_client
+from .hellahire_retriever import KBIndex
+from .hellahire_config import DEFAULT_BASE_URL, DEFAULT_API_KEY, DEFAULT_MODEL, DEFAULT_EMB, KB_DIR
 
 # --- Celery App Setup ---
 BROKER_URL = os.environ.get("BROKER_URL")
-celery_app = Celery("CertusHireWorker", broker=BROKER_URL)
+celery_app = Celery("HellaHireWorker", broker=BROKER_URL)
 log = logging.getLogger(__name__)
 
 # --- Helper to get a coordinator ---
