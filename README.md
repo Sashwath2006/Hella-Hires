@@ -1,4 +1,4 @@
-# Certus Hire: Autonomous Multi-Agent Interview Framework
+# HellaHire: Autonomous Multi-Agent Interview Framework
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/release/python-3100/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.95+-009688.svg?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
@@ -13,13 +13,13 @@
 
 
 
-**Certus Hire** is a research-grade, full-stack platform designed to automate the technical screening process through a sophisticated **multi-agent LLM architecture**. Unlike standard chatbot interviewers, Certus Hire employs a coordinated system of specialized agents—Architects, Interviewers, and Evaluators—to dynamically assess candidates, verify factual accuracy using RAG (Retrieval-Augmented Generation), and produce a comprehensive "Hype vs. Reality" analysis.
+**HellaHire** is a research-grade, full-stack platform designed to automate the technical screening process through a sophisticated **multi-agent LLM architecture**. Unlike standard chatbot interviewers, HellaHire employs a coordinated system of specialized agents—Architects, Interviewers, and Evaluators—to dynamically assess candidates, verify factual accuracy using RAG (Retrieval-Augmented Generation), and produce a comprehensive "Hype vs. Reality" analysis.
 
 ---
 
 ## 🚀 Project Impact & Research Objectives
 
-**Certus Hire** addresses the "Resume-Reality Gap" in technical recruiting by deploying a **multi-agent LLM framework** capable of conducting autonomous, depth-adaptive technical interviews.
+**HellaHire** addresses the "Resume-Reality Gap" in technical recruiting by deploying a **multi-agent LLM framework** capable of conducting autonomous, depth-adaptive technical interviews.
 
 ### Quantitative Achievements
 *   **Reduced Screening Latency:** Automates the initial 45-minute technical screen, cutting recruiter time-to-evaluate by **90%**.
@@ -37,7 +37,7 @@
 
 ## 🏗 System Architecture
 
-Certus Hire is built as a modular, event-driven distributed system.
+HellaHire is built as a modular, event-driven distributed system.
 
 ### The "DAR3" Protocol (Detailed Assessment Report v3)
 The entire interview lifecycle is encapsulated in a robust JSON schema (`DAR3`). This state object is passed between agents, accumulating context, scores, and transcripts without loss of information.
@@ -103,8 +103,8 @@ This system is containerized for reproducibility and ease of deployment.
 
 1.  **Clone the Repository**
     ```bash
-    git clone https://github.com/your-username/certus-hire.git
-    cd certus-hire
+    git clone https://github.com/your-username/hellahire.git
+    cd hellahire
     ```
 
 2.  **Environment Setup**

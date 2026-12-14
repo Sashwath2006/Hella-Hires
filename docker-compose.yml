@@ -4,7 +4,7 @@ services:
   # 1. PostgreSQL Database
   db:
     image: postgres:15-alpine
-    container_name: certus-db
+    container_name: hellahire-db
     ports:
       - "5432:5432"
     volumes:
@@ -12,7 +12,7 @@ services:
     env_file:
       - ./.env
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U certus -d certushire"]
+      test: ["CMD-SHELL", "pg_isready -U hellahire -d hellahire"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -20,13 +20,13 @@ services:
   # 2. RabbitMQ Message Broker
   broker:
     image: rabbitmq:3.13-management-alpine
-    container_name: certus-broker
+    container_name: hellahire-broker
     ports:
       - "5672:5672"   # AMQP
       - "15672:15672" # Management UI
     environment:
-      RABBITMQ_DEFAULT_USER: certus
-      RABBITMQ_DEFAULT_PASS: certus
+      RABBITMQ_DEFAULT_USER: hellahire
+      RABBITMQ_DEFAULT_PASS: hellahire
     healthcheck:
       test: ["CMD-SHELL", "rabbitmq-diagnostics -q check_running"]
       interval: 10s
@@ -35,19 +35,19 @@ services:
 
   # 3. FastAPI Backend API
   api:
-    build: ./certushire_backend
-    container_name: certus-api
+    build: ./hellahire_backend
+    container_name: hellahire-api
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     ports:
       - "8000:8000"
     volumes:
-      - ./certushire_backend/app:/code/app
+      - ./hellahire_backend/app:/code/app
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
       APP_ENV: development
-      DATABASE_URL: postgresql://certus:certus@db:5432/certushire
-      BROKER_URL: amqp://certus:certus@broker:5672/
+      DATABASE_URL: postgresql://hellahire:hellahire@db:5432/hellahire
+      BROKER_URL: amqp://hellahire:hellahire@broker:5672/
       CELERY_BACKEND: rpc://
       FRONTEND_URL: http://localhost:5173
       LOG_LEVEL: info
@@ -58,15 +58,15 @@ services:
 
   # 4. Celery Asynchronous Worker
   worker:
-    build: ./certushire_backend
-    container_name: certus-worker
+    build: ./hellahire_backend
+    container_name: hellahire-worker
     command: celery -A app.worker.celery_app worker --loglevel=info -P solo
     volumes:
-      - ./certushire_backend/app:/code/app
+      - ./hellahire_backend/app:/code/app
     environment:
       APP_ENV: development
-      DATABASE_URL: postgresql://certus:certus@db:5432/certushire
-      BROKER_URL: amqp://certus:certus@broker:5672/
+      DATABASE_URL: postgresql://hellahire:hellahire@db:5432/hellahire
+      BROKER_URL: amqp://hellahire:hellahire@broker:5672/
       CELERY_BACKEND: rpc://
       LOG_LEVEL: info
       LLM_BASE_URL: http://host.docker.internal:8080/v1
@@ -82,12 +82,12 @@ services:
 
   # 5. React Frontend (Vite)
   frontend:
-    build: ./certushire_frontend
-    container_name: certus-frontend
+    build: ./hellahire_frontend
+    container_name: hellahire-frontend
     ports:
       - "5173:5173"
     volumes:
-      - ./certushire_frontend:/app
+      - ./hellahire_frontend:/app
       - /app/node_modules
     environment:
       VITE_API_BASE_URL: http://api:8000
