@@ -1,7 +1,7 @@
 import json
 from typing import Optional
-from .certus_hire_schemas import DAR3
-from .certus_config import AUTOSAVE_PATH
+from .hellahire_schemas import DAR3
+from .hellahire_config import AUTOSAVE_PATH
 
 # ==============================
 # ---------- UTIL --------------

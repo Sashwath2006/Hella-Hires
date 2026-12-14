@@ -4,9 +4,9 @@ from sqlmodel import Field, SQLModel, Relationship, JSON, Column
 from datetime import datetime
 import uuid 
 
-# We will copy your dar3_schemas.py to a file named 'certus_hire_schemas.py'
+# We will copy your dar3_schemas.py to a file named 'hellahire_schemas.py'
 # and import it here.
-from .certus_hire_schemas import DAR3 
+from .hellahire_schemas import DAR3 
 
 
 class User(SQLModel, table=True):

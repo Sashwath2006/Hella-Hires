@@ -133,7 +133,7 @@ class ArchitectOutCat(BaseModel):
 class ArchitectOut(BaseModel):
     categories: Dict[str, ArchitectOutCat]
 
-    # file: certushire_backend/app/certus_hire_schemas.py
+    # file: hellahire_backend/app/hellahire_schemas.py
 # ... (at the bottom, after the DAR3 schema) ...
 
 # --- Schemas for Nested API Responses ---
