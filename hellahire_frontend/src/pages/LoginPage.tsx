@@ -1,4 +1,4 @@
-// file: certushire_frontend/src/pages/LoginPage.tsx
+// file: hellahire_frontend/src/pages/LoginPage.tsx
 
 import { useState } from 'react';
 import { apiClient } from '../api';
@@ -56,7 +56,7 @@ export function LoginPage() {
   return (
     <div className="login-container">
       <form className="login-form" onSubmit={handleSubmit}>
-        <h2>CertusHire Login</h2>
+        <h2>HellaHire Login</h2>
         <p className="login-subtitle">Welcome back, please sign in to continue</p>
 
         <div className="form-group">

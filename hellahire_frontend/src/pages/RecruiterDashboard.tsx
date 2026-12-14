@@ -1,4 +1,4 @@
-// file: certushire_frontend/src/pages/RecruiterDashboard.tsx
+// file: hellahire_frontend/src/pages/RecruiterDashboard.tsx
 
 import { useState, useEffect } from 'react';
 import { apiClient } from '../api';

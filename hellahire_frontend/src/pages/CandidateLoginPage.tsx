@@ -1,4 +1,4 @@
-// file: certushire_frontend/src/pages/CandidateLoginPage.tsx
+// file: hellahire_frontend/src/pages/CandidateLoginPage.tsx
 
 import { useState } from 'react';
 import { apiClient } from '../api';

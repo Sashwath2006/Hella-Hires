@@ -1,4 +1,4 @@
-// file: certushire_frontend/src/pages/HMReport.tsx
+// file: hellahire_frontend/src/pages/HMReport.tsx
 
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';

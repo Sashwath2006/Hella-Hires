@@ -1,4 +1,4 @@
-// file: certushire_frontend/src/pages/CandidatePortal.tsx
+// file: hellahire_frontend/src/pages/CandidatePortal.tsx
 
 import { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';

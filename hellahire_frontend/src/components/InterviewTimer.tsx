@@ -1,4 +1,4 @@
-// file: certushire_frontend/src/components/InterviewTimer.tsx
+// file: hellahire_frontend/src/components/InterviewTimer.tsx
 import { useState, useEffect } from 'react';
 
 interface Props {

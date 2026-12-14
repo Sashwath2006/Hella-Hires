@@ -1,4 +1,4 @@
-// file: certushire_frontend/src/pages/RequisitionDetails.tsx
+// file: hellahire_frontend/src/pages/RequisitionDetails.tsx
 
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
@@ -220,7 +220,7 @@ export function RequisitionDetails() {
                     <button
                       className="btn-table"
                       onClick={() => {
-                        const inviteText = `Hello,\n\nHere is your link and access code for the interview:\n\nLink: http://localhost:5173/candidate-login\nAccess Code: ${session.access_code}\n\nBest regards,\nCertusHire`;
+                        const inviteText = `Hello,\n\nHere is your link and access code for the interview:\n\nLink: http://localhost:5173/candidate-login\nAccess Code: ${session.access_code}\n\nBest regards,\nHellaHire`;
                         navigator.clipboard.writeText(inviteText);
                         alert("Invite details copied to clipboard!");
                       }}

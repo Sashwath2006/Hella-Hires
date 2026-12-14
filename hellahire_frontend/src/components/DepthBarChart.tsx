@@ -1,4 +1,4 @@
-// file: certushire_frontend/src/components/DepthBarChart.tsx
+// file: hellahire_frontend/src/components/DepthBarChart.tsx
 
 import {
   ResponsiveContainer, BarChart, XAxis,

@@ -1,4 +1,4 @@
-// file: certushire_frontend/src/components/SkillRadarChart.tsx
+// file: hellahire_frontend/src/components/SkillRadarChart.tsx
 
 import {
   ResponsiveContainer, RadarChart, PolarGrid,
