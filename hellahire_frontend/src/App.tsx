@@ -1,4 +1,4 @@
-// file: certushire_frontend/src/App.tsx
+// file: hellahire_frontend/src/App.tsx
 
 import { Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
 import { RecruiterDashboard } from './pages/RecruiterDashboard';
@@ -29,7 +29,7 @@ function App() {
             className="nav-brand-link"
           >
             {/* Placeholder for Logo if needed */}
-            <h3>CertusHire</h3>
+            <h3>HellaHire</h3>
           </Link>
 
           <div className="nav-links">

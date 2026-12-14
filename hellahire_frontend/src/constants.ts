@@ -1,4 +1,4 @@
-// file: certushire_frontend/src/constants.ts
+// file: hellahire_frontend/src/constants.ts
 
 // From dar3_config.py
 export const DEPTH_LABEL: { [key: number]: string } = {

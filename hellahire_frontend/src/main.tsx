@@ -1,4 +1,4 @@
-// file: certushire_frontend/src/main.tsx
+// file: hellahire_frontend/src/main.tsx
 
 import React from 'react'
 import ReactDOM from 'react-dom/client'

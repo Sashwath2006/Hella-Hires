@@ -1,4 +1,4 @@
-// file: certushire_frontend/src/types.ts
+// file: hellahire_frontend/src/types.ts
 
 // --- Auth Types ---
 export interface User {

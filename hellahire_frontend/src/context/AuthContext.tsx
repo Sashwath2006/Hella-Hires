@@ -1,4 +1,4 @@
-// file: certushire_frontend/src/context/AuthContext.tsx
+// file: hellahire_frontend/src/context/AuthContext.tsx
 
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { setAuthToken } from '../api';
