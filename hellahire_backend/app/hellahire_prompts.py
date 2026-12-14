@@ -1,6 +1,6 @@
 import json
 from typing import Any, Dict, List
-from .certus_config import DEPTH_LABEL
+from .hellahire_config import DEPTH_LABEL
 
 # ==============================
 # ---------- PROMPTS -----------

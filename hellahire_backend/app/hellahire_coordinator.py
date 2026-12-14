@@ -5,13 +5,13 @@ from typing import Any, Dict, List, Optional, Tuple, Literal
 from openai import OpenAI
 from pydantic import ValidationError
 
-from .certus_hire_schemas import (
+from .hellahire_schemas import (
     DAR3, Category, SubTopic, ArchitectOut, ArchitectOutCat, 
     ArchitectOutSub, InterviewLogItem, ResumeAssessment # <-- MODIFIED
 )
-from .certus_config import ROUND_ORDER, AGENT_NAME, RUBRICS
-from .certus_llm_client import oai_chat
-from .certus_prompts import (
+from .hellahire_config import ROUND_ORDER, AGENT_NAME, RUBRICS
+from .hellahire_llm_client import oai_chat
+from .hellahire_prompts import (
     ARCHITECT_SYSTEM, prompt_architect, ARCHITECT_RETRY_SUFFIX, # <-- Kept simple
     RESUME_ASSESS_SYSTEM, build_resume_assess_user, # <-- NEW
     MANAGER_Q_SYSTEM, SENIOR_Q_SYSTEM, EXPERT_Q_SYSTEM,
@@ -21,8 +21,8 @@ from .certus_prompts import (
     ACKNOWLEDGEMENT_SYSTEM, build_acknowledgement_user,
     SYNTHESIS_SYSTEM, build_synthesis_user # <-- NEW
 )
-from .certus_guards import output_guard_check_llm
-from .certus_retriever import KBIndex
+from .hellahire_guards import output_guard_check_llm
+from .hellahire_retriever import KBIndex
 
 # Type definition for the next step
 NextStep = Tuple[str, Optional[Tuple[str, str]], Optional[str], List[Dict[str, Any]]]

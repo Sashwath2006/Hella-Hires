@@ -1,8 +1,8 @@
 import json
 from typing import Tuple, List, Optional
 from openai import OpenAI
-from .certus_llm_client import guard_chat, get_guard_client
-from .certus_config import GUARD_BASE_URL, GUARD_API_KEY, GUARD_MODEL
+from .hellahire_llm_client import guard_chat, get_guard_client
+from .hellahire_config import GUARD_BASE_URL, GUARD_API_KEY, GUARD_MODEL
 
 # Initialize the guard client once
 guard_client = get_guard_client(GUARD_BASE_URL, GUARD_API_KEY)
